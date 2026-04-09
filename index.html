@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Robovox IPA Translator</title>
+    <title>Robotrax IPA Translator</title>
     <script src="https://cdn.jsdelivr.net/npm/nexusui@2.1.0/dist/NexusUI.js"></script>
     <style>
         body {
@@ -106,7 +106,7 @@
             margin: 20px 0;
         }
 
-        .robovox-text {
+        .robotrax-text {
             font-family: 'Courier New', monospace;
             font-size: 24px;
             line-height: 1.8;
@@ -481,15 +481,15 @@
     <div class="main-container">
         <div class="container">
             <div class="title-block">
-                <h1>🤖 Robovox IPA Translator</h1>
-                <p class="app-version">Version 1.1</p>
+                <h1>🤖 Robotrax IPA Translator</h1>
+                <p class="app-version">Version 1.0</p>
             </div>
 
             <details class="info">
                 <summary>How it works</summary>
                 <div class="info-body">
                     <ul>
-                        <li>Type English text; it is converted to approximate IPA, then mapped to <strong>Robovox SC-02</strong>
+                        <li>Type English text; it is converted to approximate IPA, then mapped to <strong>Votrax SC-01</strong>
                             phonemes (official table). Consonants are blue badges; vowels are red dropdowns so you can swap
                             sounds quickly.</li>
                         <li>The <strong>Phoneme Controls</strong> panel sets per-token <strong>duration</strong> (ms),
@@ -498,7 +498,7 @@
                         <li><strong>Connect MIDI Device</strong> then <strong>Send MIDI Notes</strong> plays the sequence
                             over Web MIDI (Chrome/Edge). With the text field <em>not</em> focused, <kbd>Space</kbd> sends
                             the sequence.</li>
-                        <li><strong>Download MIDI</strong> saves <code>Robovox.mid</code> for your DAW—no MIDI hardware
+                        <li><strong>Download MIDI</strong> saves <code>Robotrax.mid</code> for your DAW—no MIDI hardware
                             required.</li>
                     </ul>
                 </div>
@@ -516,10 +516,10 @@
                 </div>
 
                 <div class="output-box">
-                    <div><strong>Robovox SC-02 Phonemes:</strong></div>
-                    <div id="robovoxOutput" class="robovox-text">
-                        <span class="phoneme">HF</span>
-                        <span class="phoneme">E2</span>
+                    <div><strong>Robotrax (Votrax SC-01) Phonemes:</strong></div>
+                    <div id="robotraxOutput" class="robotrax-text">
+                        <span class="phoneme">H</span>
+                        <span class="phoneme">UH2</span>
                         <span class="phoneme">L</span>
                         <span class="phoneme">O</span>
                     </div>
@@ -528,7 +528,7 @@
 
             <div class="midi-section">
                 <h3>🎵 MIDI Controls</h3>
-                <p>Send MIDI notes to your Robovox synthesizer, or download a <code>.mid</code> file for your DAW.</p>
+                <p>Send MIDI notes to your Robotrax synthesizer, or download a <code>.mid</code> file for your DAW.</p>
 
                 <div id="midiConnectionStatus" class="status" style="display: none; margin-bottom: 15px;"></div>
 
@@ -564,7 +564,7 @@
     <div id="midiDialog" class="midi-dialog">
         <div class="midi-dialog-content">
             <h3>🎹 Select MIDI Device</h3>
-            <p>Choose a MIDI output device to connect to your Robovox synthesizer:</p>
+            <p>Choose a MIDI output device to connect to your Robotrax synthesizer:</p>
 
             <div id="deviceList" class="device-list">
                 <div class="device-item">Loading MIDI devices...</div>
@@ -578,94 +578,113 @@
     </div>
 
     <script>
-        // Robovox phoneme to MIDI note mapping (correct mapping from your phoneme array)
+        // Votrax SC-01 phoneme to MIDI note mapping
         const phonemeToMIDI = {
-            'U': 36,
-            ':UH': 37,
-            'IU': 38,
-            ':U': 39,
-            'O': 40,
-            'OO': 41,
-            ':OH': 42,
-            'AW': 43,
-            'AH': 45,
-            'A': 46,
-            'ER': 47,
-            'E2': 48,
-            'EH': 49,
-            'I': 50,
-            'E': 51,
-            'IE': 52,
-            'YI': 53,
-            'NG': 54,
-            'M': 55,
-            'L': 56,
-            'N': 57,
-            'R2': 58,
-            'HF': 59,
-            'HFC': 60,
-            'J': 61,
-            'SCH': 62,
-            'Z': 63,
-            'S': 64,
-            'F': 65,
-            'V': 66,
-            'B': 68,
-            'P': 69,
-            'D': 70,
-            'T': 71,
-            'K': 72,
-            'KV': 73,
-            'PA0': 74,
-            'OU': 75,
-            'UH': 76,
-            'AE': 77,
-            ':A': 78,
-            'AY': 79,
-            'Y': 80,
-            'HV': 81,
-            'HVC': 82,
-            'HN': 83,
-            'LF': 84,
-            'L1': 85,
-            'LB': 86,
-            'TH': 87,
-            'THV': 88,
-            'R': 89,
-            'R1': 90,
-            'W': 91,
-            'E1': 94,
-            'AI': 95,
-            'EH1': 96,
-            'AE1': 97,
-            'AH1': 98,
-            'IU1': 99,
-            'U1': 100,
-            'UH1': 101,
-            'UH2': 102,
-            'UH3': 103
+            'EH3': 0,
+            'EH2': 1,
+            'EH1': 2,
+            'PA0': 3,
+            'DT': 4,
+            'A2': 5,
+            'A1': 6,
+            'ZH': 7,
+            'AH2': 8,
+            'I3': 9,
+            'I2': 10,
+            'I1': 11,
+            'M': 12,
+            'N': 13,
+            'B': 14,
+            'V': 15,
+            'CH': 16,
+            'SH': 17,
+            'Z': 18,
+            'AW1': 19,
+            'NG': 20,
+            'AH1': 21,
+            'OO1': 22,
+            'OO': 23,
+            'L': 24,
+            'K': 25,
+            'J': 26,
+            'H': 27,
+            'G': 28,
+            'F': 29,
+            'D': 30,
+            'S': 31,
+            'A': 32,
+            'AY': 33,
+            'Y1': 34,
+            'UH3': 35,
+            'AH': 36,
+            'P': 37,
+            'O': 38,
+            'I': 39,
+            'U': 40,
+            'Y': 41,
+            'T': 42,
+            'R': 43,
+            'E': 44,
+            'W': 45,
+            'AE': 46,
+            'AE1': 47,
+            'AW2': 48,
+            'UH2': 49,
+            'UH1': 50,
+            'UH': 51,
+            'O2': 52,
+            'O1': 53,
+            'IU': 54,
+            'U1': 55,
+            'THV': 56,
+            'TH': 57,
+            'ER': 58,
+            'EH': 59,
+            'E1': 60,
+            'AW': 61,
+            'PA1': 62,
+            'STOP': 63
         };
 
-        // IPA to SC-02 mapping table
-        const ipaToSC02 = {
+        // IPA to SC-01 mapping table
+        const ipaToSC01 = {
+            'tʃ': ['CH'],
+            'dʒ': ['J'],
+            'oʊ': ['O'],
+            'eɪ': ['A'],
+            'aɪ': ['AY'],
+            'aʊ': ['AW'],
+            'ɔɪ': ['AW', 'Y'],
+            'ju': ['IU'],
+            'ər': ['ER'],
+            'ɜr': ['ER'],
+            'ɚ': ['ER'],
+            'ɝ': ['ER'],
+            'l̩': ['L'],
+            'm̩': ['M'],
+            'n̩': ['N'],
             'p': 'P', 'b': 'B', 't': 'T', 'd': 'D', 'ʈ': 'T', 'ɖ': 'D',
-            'c': 'K', 'ɟ': 'G', 'k': 'K', 'g': 'G', 'q': 'K', 'ɢ': 'G',
+            'c': 'K', 'ɟ': 'J', 'k': 'K', 'g': 'G', 'ɡ': 'G', 'q': 'K', 'ɢ': 'G',
             'ʔ': '', 'm': 'M', 'ɱ': 'M', 'n̪': 'N', 'n': 'N', 'ɳ': 'N',
-            'ɲ': 'N', 'ŋ': 'NG', 'ɴ': 'NG', 'ʙ': 'R2', 'r̥': 'R1', 'r': 'R',
-            'ⱱ': 'R1', 'ɾ': 'R1', 'ɽ': 'R1', 'ɸ': 'F', 'β': 'V', 'f': 'F',
-            'v': 'V', 'θ': 'TH', 'ð': 'THV', 's': 'S', 'z': 'Z', 'ʃ': 'SCH',
-            'ʒ': 'J', 'ʂ': 'S', 'ʐ': 'Z', 'ç': 'HFC', 'ʝ': 'J', 'x': 'HF',
-            'ɣ': 'HV', 'χ': 'HF', 'ʁ': 'HV', 'ħ': 'HF', 'ʕ': 'HN', 'h': 'HF',
-            'ɦ': 'HV', 'ɬ': 'LF', 'ɮ': 'LB', 'ʋ': 'W', 'ɹ': 'R', 'ɻ': 'R',
-            'j': 'Y', 'ɰ': 'W', 'l̪': 'L1', 'l': 'L', 'ɭ': 'L1', 'ʎ': 'L',
+            'ɲ': 'N', 'ŋ': 'NG', 'ɴ': 'NG', 'ʙ': 'R', 'r̥': 'R', 'r': 'R',
+            'ⱱ': 'R', 'ɾ': 'R', 'ɽ': 'R', 'ɸ': 'F', 'β': 'V', 'f': 'F',
+            'v': 'V', 'θ': 'TH', 'ð': 'THV', 's': 'S', 'z': 'Z', 'ʃ': 'SH',
+            'ʒ': 'ZH', 'ʂ': 'SH', 'ʐ': 'ZH', 'ç': 'H', 'ʝ': 'Y', 'x': 'H',
+            'ɣ': 'G', 'χ': 'H', 'ʁ': 'R', 'ħ': 'H', 'ʕ': 'AH', 'h': 'H',
+            'ɦ': 'H', 'ɬ': 'L', 'ɮ': 'L', 'ʋ': 'W', 'ɹ': 'R', 'ɻ': 'R',
+            'j': 'Y', 'ɰ': 'W', 'l̪': 'L', 'l': 'L', 'ɭ': 'L', 'ʎ': 'L',
             'ʟ': 'L', 'ʘ': '', 'ǀ': '', 'ǃ': '', 'ǂ': '', 'ǁ': '', 'ɓ': 'B',
-            'ɗ': 'D', 'ʄ': 'J', 'ɠ': 'G', 'ʛ': 'G', 'ʼ': '', 'i': 'I', 'y': 'Y',
-            'ɨ': 'E2', 'ʉ': 'IU', 'ɯ': 'U1', 'u': 'OO', 'ɪ': 'IE', 'ʏ': 'YI',
-            'ʊ': 'U1', 'e': 'E', 'ø': 'E2', 'ɘ': 'E2', 'ɵ': 'OU', 'ɤ': 'UH',
-            'o': 'O', 'ə': 'E2', 'ɛ': 'EH', 'œ': 'EH1', 'ɜ': 'ER', 'ɞ': 'UH2',
-            'ʌ': 'UH', 'ɔ': ':OH', 'æ': 'AE', 'ɐ': 'AH1', 'a': 'A', 'ɶ': ':A',
-            'ɑ': 'AH', 'ɒ': 'AW', 'w': 'W', 'oʊ': 'O'  // Added missing 'w' mapping and 'oʊ' diphthong
+            'ɗ': 'D', 'ʄ': 'J', 'ɠ': 'G', 'ʛ': 'G', 'ʼ': '', 'i': 'E', 'y': 'Y',
+            'ɨ': 'UH1', 'ʉ': 'IU', 'ɯ': 'U', 'u': 'U', 'ɪ': 'I', 'ʏ': 'Y1',
+            'ʊ': 'OO', 'e': 'A', 'ø': 'E', 'ɘ': 'UH2', 'ɵ': 'O2', 'ɤ': 'O',
+            'o': 'O', 'ə': 'UH2', 'ɛ': 'EH', 'œ': 'EH1', 'ɜ': 'ER', 'ɞ': 'ER',
+            'ʌ': 'UH', 'ɔ': 'AW', 'æ': 'AE', 'ɐ': 'AH1', 'a': 'A', 'ɶ': 'AE1',
+            'ɑ': 'AH', 'ɒ': 'AW', 'w': 'W'
         };
+
+        function hasSC01Mapping(symbol) {
+            return Object.prototype.hasOwnProperty.call(ipaToSC01, symbol);
+        }
 
         // Simple text to IPA approximation (for demonstration)
         function textToIPA(text) {
@@ -746,62 +765,6 @@
             return ipa;
         }
 
-        function convertToPhonemes() {
-            const textInput = document.getElementById('textInput');
-            const ipaOutput = document.getElementById('ipaOutput');
-            const robovoxOutput = document.getElementById('robovoxOutput');
-
-            const text = textInput.value.trim();
-            if (!text) {
-                ipaOutput.textContent = '';
-                robovoxOutput.innerHTML = '';
-                return;
-            }
-
-            // Convert to IPA
-            const ipa = textToIPA(text);
-            ipaOutput.textContent = ipa;
-
-            // Convert IPA to Robovox phonemes
-            let robovoxPhonemes = [];
-
-            for (let i = 0; i < ipa.length; i++) {
-                const char = ipa[i];
-
-                // Skip stress marks and other diacritics
-                if (char === 'ˈ' || char === 'ˌ' || char === 'ː') {
-                    continue;
-                }
-
-                // Check for multi-character IPA symbols
-                let found = false;
-                for (let length = 2; length >= 1; length--) {
-                    if (i + length <= ipa.length) {
-                        const substr = ipa.substring(i, i + length);
-                        if (ipaToSC02[substr]) {
-                            const sc02 = ipaToSC02[substr];
-                            if (sc02) { // Only add if not empty
-                                robovoxPhonemes.push(`<span class="phoneme">${sc02}</span>`);
-                            }
-                            i += length - 1; // Skip the processed characters
-                            found = true;
-                            break;
-                        }
-                    }
-                }
-
-                // Single character
-                if (!found && ipaToSC02[char]) {
-                    const sc02 = ipaToSC02[char];
-                    if (sc02) { // Only add if not empty
-                        robovoxPhonemes.push(`<span class="phoneme">${sc02}</span>`);
-                    }
-                }
-            }
-
-            robovoxOutput.innerHTML = robovoxPhonemes.join(' ');
-        }
-
         // MIDI functions
         let currentPhonemes = [];
         let midiAccess = null;
@@ -813,36 +776,47 @@
         let phonemePitches = []; // Array by position instead of object by phoneme
 
         // Define vowel phonemes for dropdown replacement
-        const vowelPhonemes = ['A', 'E', 'I', 'O', 'U', 'AE', 'AH', 'AW', 'AY', 'E1', 'E2', 'EH', 'EH1', 'ER', 'IE', 'IU', 'IU1', 'OO', 'OU', 'U1', 'UH', 'UH1', 'UH2', 'UH3', 'Y', 'YI'];
+        const vowelPhonemes = ['A', 'A1', 'A2', 'AE', 'AE1', 'AH', 'AH1', 'AH2', 'AW', 'AW1', 'AW2', 'AY', 'E', 'E1', 'EH', 'EH1', 'EH2', 'EH3', 'ER', 'I', 'I1', 'I2', 'I3', 'IU', 'O', 'O1', 'O2', 'OO', 'OO1', 'U', 'U1', 'UH', 'UH1', 'UH2', 'UH3', 'Y', 'Y1'];
 
         // Vowel options for dropdowns
         const vowelOptions = [
             { value: 'A', label: 'A' },
+            { value: 'A1', label: 'A1' },
+            { value: 'A2', label: 'A2' },
             { value: 'E', label: 'E' },
+            { value: 'E1', label: 'E1' },
+            { value: 'EH', label: 'EH' },
+            { value: 'EH1', label: 'EH1' },
+            { value: 'EH2', label: 'EH2' },
+            { value: 'EH3', label: 'EH3' },
             { value: 'I', label: 'I' },
             { value: 'O', label: 'O' },
             { value: 'U', label: 'U' },
             { value: 'AE', label: 'AE' },
+            { value: 'AE1', label: 'AE1' },
             { value: 'AH', label: 'AH' },
+            { value: 'AH1', label: 'AH1' },
+            { value: 'AH2', label: 'AH2' },
             { value: 'AW', label: 'AW' },
+            { value: 'AW1', label: 'AW1' },
+            { value: 'AW2', label: 'AW2' },
             { value: 'AY', label: 'AY' },
-            { value: 'E1', label: 'E1' },
-            { value: 'E2', label: 'E2' },
-            { value: 'EH', label: 'EH' },
-            { value: 'EH1', label: 'EH1' },
             { value: 'ER', label: 'ER' },
-            { value: 'IE', label: 'IE' },
             { value: 'IU', label: 'IU' },
-            { value: 'IU1', label: 'IU1' },
+            { value: 'I1', label: 'I1' },
+            { value: 'I2', label: 'I2' },
+            { value: 'I3', label: 'I3' },
             { value: 'OO', label: 'OO' },
-            { value: 'OU', label: 'OU' },
+            { value: 'OO1', label: 'OO1' },
+            { value: 'O1', label: 'O1' },
+            { value: 'O2', label: 'O2' },
             { value: 'U1', label: 'U1' },
             { value: 'UH', label: 'UH' },
             { value: 'UH1', label: 'UH1' },
             { value: 'UH2', label: 'UH2' },
             { value: 'UH3', label: 'UH3' },
             { value: 'Y', label: 'Y' },
-            { value: 'YI', label: 'YI' }
+            { value: 'Y1', label: 'Y1' }
         ];
 
         function createVowelDropdown(selectedValue, dropdownId) {
@@ -866,6 +840,24 @@
             createPhonemeControls(currentPhonemes);
 
             console.log(`Vowel changed to: ${newValue} at index ${phonemeIndex}`);
+        }
+
+        function appendRobotraxPhonemes(outputTokens, mappedValue) {
+            const phonemes = Array.isArray(mappedValue) ? mappedValue : [mappedValue];
+            phonemes.forEach((phoneme) => {
+                if (!phoneme) {
+                    return;
+                }
+
+                if (vowelPhonemes.includes(phoneme)) {
+                    const dropdownId = `vowel-${currentPhonemes.length}`;
+                    outputTokens.push(createVowelDropdown(phoneme, dropdownId));
+                } else {
+                    outputTokens.push(`<span class="phoneme">${phoneme}</span>`);
+                }
+
+                currentPhonemes.push(phoneme);
+            });
         }
 
         function createPhonemeControls(phonemes) {
@@ -1124,7 +1116,7 @@
                 const phoneme = currentPhonemes[noteIndex];
                 const midiNote = phonemeToMIDI[phoneme];
 
-                if (midiNote) {
+                if (midiNote !== undefined) {
                     // Get custom duration, velocity, and pitch for this phoneme position
                     const duration = phonemeDurations[noteIndex] || 100;
                     const velocity = phonemeVelocities[noteIndex] || 100;
@@ -1227,7 +1219,7 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = 'Robovox.mid';
+            a.download = 'Robotrax.mid';
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
@@ -1346,12 +1338,12 @@
         function convertToPhonemes() {
             const textInput = document.getElementById('textInput');
             const ipaOutput = document.getElementById('ipaOutput');
-            const robovoxOutput = document.getElementById('robovoxOutput');
+            const robotraxOutput = document.getElementById('robotraxOutput');
 
             const text = textInput.value.trim();
             if (!text) {
                 ipaOutput.textContent = '';
-                robovoxOutput.innerHTML = '';
+                robotraxOutput.innerHTML = '';
                 currentPhonemes = [];
                 return;
             }
@@ -1360,8 +1352,8 @@
             const ipa = textToIPA(text);
             ipaOutput.textContent = ipa;
 
-            // Convert IPA to Robovox phonemes
-            let robovoxPhonemes = [];
+            // Convert IPA to Robotrax / Votrax SC-01 phonemes
+            let robotraxPhonemes = [];
             currentPhonemes = []; // Reset current phonemes
 
             // Split by spaces to handle words separately
@@ -1385,18 +1377,8 @@
                     for (let length = 2; length >= 1; length--) {
                         if (i + length <= wordIPA.length) {
                             const substr = wordIPA.substring(i, i + length);
-                            if (ipaToSC02[substr]) {
-                                const sc02 = ipaToSC02[substr];
-                                if (sc02) { // Only add if not empty
-                                    // Check if it's a vowel and create dropdown
-                                    if (vowelPhonemes.includes(sc02)) {
-                                        const dropdownId = `vowel-${currentPhonemes.length}`;
-                                        robovoxPhonemes.push(createVowelDropdown(sc02, dropdownId));
-                                    } else {
-                                        robovoxPhonemes.push(`<span class="phoneme">${sc02}</span>`);
-                                    }
-                                    currentPhonemes.push(sc02); // Store for MIDI
-                                }
+                            if (hasSC01Mapping(substr)) {
+                                appendRobotraxPhonemes(robotraxPhonemes, ipaToSC01[substr]);
                                 i += length - 1; // Skip the processed characters
                                 found = true;
                                 break;
@@ -1405,29 +1387,19 @@
                     }
 
                     // Single character
-                    if (!found && ipaToSC02[char]) {
-                        const sc02 = ipaToSC02[char];
-                        if (sc02) { // Only add if not empty
-                            // Check if it's a vowel and create dropdown
-                            if (vowelPhonemes.includes(sc02)) {
-                                const dropdownId = `vowel-${currentPhonemes.length}`;
-                                robovoxPhonemes.push(createVowelDropdown(sc02, dropdownId));
-                            } else {
-                                robovoxPhonemes.push(`<span class="phoneme">${sc02}</span>`);
-                            }
-                            currentPhonemes.push(sc02); // Store for MIDI
-                        }
+                    if (!found && hasSC01Mapping(char)) {
+                        appendRobotraxPhonemes(robotraxPhonemes, ipaToSC01[char]);
                     }
                 }
 
                 // Add PA0 between words (except after the last word)
                 if (wordIndex < words.length - 1) {
-                    robovoxPhonemes.push(`<span class="phoneme">PA0</span>`);
+                    robotraxPhonemes.push(`<span class="phoneme">PA0</span>`);
                     currentPhonemes.push('PA0'); // Store for MIDI
                 }
             });
 
-            robovoxOutput.innerHTML = robovoxPhonemes.join(' ');
+            robotraxOutput.innerHTML = robotraxPhonemes.join(' ');
 
             // Create phoneme controls
             createPhonemeControls(currentPhonemes);
