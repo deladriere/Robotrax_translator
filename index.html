@@ -35,7 +35,7 @@
             border-radius: 15px;
             padding: 30px;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-            width: 600px;
+            width: 820px;
             max-height: 80vh;
             overflow-y: auto;
         }
@@ -380,23 +380,27 @@
         }
 
         .phoneme-table th:nth-child(1) {
-            width: 12%;
+            width: 9%;
         }
 
         .phoneme-table th:nth-child(2) {
-            width: 29%;
+            width: 22%;
         }
 
         .phoneme-table th:nth-child(3) {
-            width: 29%;
+            width: 20%;
         }
 
         .phoneme-table th:nth-child(4) {
-            width: 30%;
+            width: 22%;
+        }
+
+        .phoneme-table th:nth-child(5) {
+            width: 27%;
         }
 
         .phoneme-table td {
-            padding: 15px 12px;
+            padding: 12px 8px;
             text-align: center;
             border: 1px solid #dee2e6;
             vertical-align: middle;
@@ -495,7 +499,7 @@
                             swap
                             sounds quickly.</li>
                         <li>The <strong>Phoneme Controls</strong> panel sets per-token <strong>duration</strong> (ms),
-                            <strong>velocity</strong>, and <strong>pitch</strong> (sent as MIDI CC2), used for both live
+                            <strong>velocity</strong>, <strong>inflection</strong> (sent as MIDI CC1), and <strong>pitch</strong> (sent as MIDI CC2), used for both live
                             output and export.
                         </li>
                         <li><strong>Connect MIDI Device</strong> then <strong>Send MIDI Notes</strong> plays the
@@ -779,6 +783,7 @@
         let phonemeSliders = [];
         let phonemeDurations = []; // Array by position instead of object by phoneme
         let phonemeVelocities = []; // Array by position instead of object by phoneme
+        let phonemeInflections = []; // Array by position instead of object by phoneme
         let phonemePitches = []; // Array by position instead of object by phoneme
 
         // Define vowel phonemes for dropdown replacement
@@ -872,6 +877,7 @@
             phonemeSliders = [];
             phonemeDurations = [];
             phonemeVelocities = [];
+            phonemeInflections = [];
             phonemePitches = [];
 
             console.log('Creating phoneme controls for:', phonemes);
@@ -891,6 +897,7 @@
                 <th>Phoneme</th>
                 <th>Duration (ms)</th>
                 <th>Velocity</th>
+                <th>Inflection (CC1)</th>
                 <th>Pitch (CC2)</th>
             `;
             table.appendChild(headerRow);
@@ -943,7 +950,22 @@
                 velocityCell.appendChild(velocityDisplay);
                 row.appendChild(velocityCell);
 
-                // Column 4: Pitch
+                // Column 4: Inflection (CC1)
+                const inflectionCell = document.createElement('td');
+                const inflectionContainer = document.createElement('div');
+                inflectionContainer.className = 'phoneme-slider-container';
+                inflectionContainer.id = `inflection-slider-${index}`;
+
+                const inflectionDisplay = document.createElement('div');
+                inflectionDisplay.className = 'phoneme-display';
+                inflectionDisplay.id = `inflection-${index}`;
+                inflectionDisplay.textContent = '0';
+
+                inflectionCell.appendChild(inflectionContainer);
+                inflectionCell.appendChild(inflectionDisplay);
+                row.appendChild(inflectionCell);
+
+                // Column 5: Pitch
                 const pitchCell = document.createElement('td');
                 const pitchContainer = document.createElement('div');
                 pitchContainer.className = 'phoneme-slider-container';
@@ -964,7 +986,7 @@
                 try {
                     if (typeof Nexus !== 'undefined' && Nexus.Slider) {
                         const durationSlider = new Nexus.Slider(`#duration-slider-${index}`, {
-                            'size': [150, 18],
+                            'size': [120, 18],
                             'mode': 'relative',
                             'min': 50,
                             'max': 1000,
@@ -974,7 +996,7 @@
 
                         // Velocity slider
                         const velocitySlider = new Nexus.Slider(`#velocity-slider-${index}`, {
-                            'size': [150, 18],
+                            'size': [120, 18],
                             'mode': 'relative',
                             'min': 1,
                             'max': 127,
@@ -982,9 +1004,19 @@
                             'value': 100
                         });
 
+                        // Inflection slider (CC1)
+                        const inflectionSlider = new Nexus.Slider(`#inflection-slider-${index}`, {
+                            'size': [120, 18],
+                            'mode': 'relative',
+                            'min': 0,
+                            'max': 127,
+                            'step': 1,
+                            'value': 0
+                        });
+
                         // Pitch slider
                         const pitchSlider = new Nexus.Slider(`#pitch-slider-${index}`, {
-                            'size': [150, 18],
+                            'size': [120, 18],
                             'mode': 'relative',
                             'min': 0,
                             'max': 127,
@@ -1004,13 +1036,19 @@
                             phonemeVelocities[index] = Math.round(v);
                         });
 
+                        // Inflection slider event (CC1)
+                        inflectionSlider.on('change', function (v) {
+                            inflectionDisplay.textContent = Math.round(v);
+                            phonemeInflections[index] = Math.round(v);
+                        });
+
                         // Pitch slider event
                         pitchSlider.on('change', function (v) {
                             pitchDisplay.textContent = Math.round(v);
                             phonemePitches[index] = Math.round(v);
                         });
 
-                        phonemeSliders.push(durationSlider, velocitySlider, pitchSlider);
+                        phonemeSliders.push(durationSlider, velocitySlider, inflectionSlider, pitchSlider);
                     } else {
                         throw new Error('NexusUI not loaded');
                     }
@@ -1025,7 +1063,7 @@
                     durationFallbackSlider.max = '1000';
                     durationFallbackSlider.step = '10';
                     durationFallbackSlider.value = '100';
-                    durationFallbackSlider.style.width = '150px';
+                    durationFallbackSlider.style.width = '120px';
                     durationContainer.appendChild(durationFallbackSlider);
 
                     // Velocity slider
@@ -1035,8 +1073,18 @@
                     velocityFallbackSlider.max = '127';
                     velocityFallbackSlider.step = '1';
                     velocityFallbackSlider.value = '100';
-                    velocityFallbackSlider.style.width = '150px';
+                    velocityFallbackSlider.style.width = '120px';
                     velocityContainer.appendChild(velocityFallbackSlider);
+
+                    // Inflection slider (CC1)
+                    const inflectionFallbackSlider = document.createElement('input');
+                    inflectionFallbackSlider.type = 'range';
+                    inflectionFallbackSlider.min = '0';
+                    inflectionFallbackSlider.max = '127';
+                    inflectionFallbackSlider.step = '1';
+                    inflectionFallbackSlider.value = '0';
+                    inflectionFallbackSlider.style.width = '120px';
+                    inflectionContainer.appendChild(inflectionFallbackSlider);
 
                     // Pitch slider
                     const pitchFallbackSlider = document.createElement('input');
@@ -1045,7 +1093,7 @@
                     pitchFallbackSlider.max = '127';
                     pitchFallbackSlider.step = '1';
                     pitchFallbackSlider.value = '64';
-                    pitchFallbackSlider.style.width = '150px';
+                    pitchFallbackSlider.style.width = '120px';
                     pitchContainer.appendChild(pitchFallbackSlider);
 
                     // Duration slider event
@@ -1062,6 +1110,13 @@
                         phonemeVelocities[index] = value;
                     });
 
+                    // Inflection slider event (CC1)
+                    inflectionFallbackSlider.addEventListener('input', function (e) {
+                        const value = parseInt(e.target.value);
+                        inflectionDisplay.textContent = value;
+                        phonemeInflections[index] = value;
+                    });
+
                     // Pitch slider event
                     pitchFallbackSlider.addEventListener('input', function (e) {
                         const value = parseInt(e.target.value);
@@ -1070,9 +1125,10 @@
                     });
                 }
 
-                // Store duration, velocity, and pitch by position
+                // Store duration, velocity, inflection, and pitch by position
                 phonemeDurations[index] = 100;
                 phonemeVelocities[index] = 100;
+                phonemeInflections[index] = 0;
                 phonemePitches[index] = 64;
             });
 
@@ -1084,6 +1140,7 @@
             currentPhonemes.forEach((phoneme, index) => {
                 phonemeDurations[index] = 100;
                 phonemeVelocities[index] = 100;
+                phonemeInflections[index] = 0;
                 phonemePitches[index] = 64;
             });
 
@@ -1132,12 +1189,14 @@
                 const midiNote = phonemeToMIDI[phoneme] + MIDI_NOTE_OFFSET;
 
                 if (phonemeToMIDI[phoneme] !== undefined) {
-                    // Get custom duration, velocity, and pitch for this phoneme position
+                    // Get custom duration, velocity, inflection, and pitch for this phoneme position
                     const duration = phonemeDurations[noteIndex] || 100;
                     const velocity = phonemeVelocities[noteIndex] || 100;
+                    const inflection = phonemeInflections[noteIndex] !== undefined ? phonemeInflections[noteIndex] : 0;
                     const pitch = phonemePitches[noteIndex] || 64;
 
-                    // Send CC2 (Pitch) before the note
+                    // Send CC1 (Inflection) and CC2 (Pitch) before the note
+                    selectedOutput.send([0xB0, 1, inflection]); // Channel 1, CC1, inflection value
                     selectedOutput.send([0xB0, 2, pitch]); // Channel 1, CC2, pitch value
 
                     // Small delay to ensure CC2 is processed before the note
@@ -1203,6 +1262,7 @@
 
                 const duration = phonemeDurations[index] || 100;
                 const velocity = phonemeVelocities[index] || 100;
+                const inflection = phonemeInflections[index] !== undefined ? phonemeInflections[index] : 0;
                 const pitch = phonemePitches[index] || 64;
 
                 const durationTicks = Math.round(
@@ -1210,7 +1270,9 @@
                 );
 
                 trackEvents.push(...encodeVariableLength(lastTick));
-                trackEvents.push(0xB0, 0x02, pitch);
+                trackEvents.push(0xB0, 0x01, inflection); // CC1 (Inflection)
+                trackEvents.push(0x00);
+                trackEvents.push(0xB0, 0x02, pitch);      // CC2 (Pitch)
                 trackEvents.push(0x00);
                 trackEvents.push(0x90, midiNote, velocity);
                 trackEvents.push(...encodeVariableLength(durationTicks));
@@ -1221,7 +1283,9 @@
             // Add STOP phoneme at the end
             const stopMidiNote = phonemeToMIDI['STOP'] + MIDI_NOTE_OFFSET;
             trackEvents.push(...encodeVariableLength(0));
-            trackEvents.push(0xB0, 0x02, 64); // Default pitch
+            trackEvents.push(0xB0, 0x01, 0);  // Reset CC1 (Inflection)
+            trackEvents.push(0x00);
+            trackEvents.push(0xB0, 0x02, 64); // Default pitch (CC2)
             trackEvents.push(0x00);
             trackEvents.push(0x90, stopMidiNote, 100);
             trackEvents.push(...encodeVariableLength(100)); // 100ms duration for STOP
