@@ -579,6 +579,7 @@
 
     <script>
         // Votrax SC-01 phoneme to MIDI note mapping
+        const MIDI_NOTE_OFFSET = 36; // Base MIDI note for EH3
         const phonemeToMIDI = {
             'EH3': 0,
             'EH2': 1,
@@ -1108,15 +1109,24 @@
 
             function sendNextNote() {
                 if (noteIndex >= currentPhonemes.length) {
-                    showStatus(`Sent ${currentPhonemes.length} MIDI notes successfully!`, 'success');
-                    sendBtn.disabled = false;
+                    // Send STOP phoneme after last note
+                    const stopMidiNote = phonemeToMIDI['STOP'] + MIDI_NOTE_OFFSET;
+                    selectedOutput.send([0xB0, 2, 64]); // Default pitch
+                    setTimeout(() => {
+                        selectedOutput.send([0x90, stopMidiNote, 100]); // Send STOP note
+                    }, 10);
+                    setTimeout(() => {
+                        selectedOutput.send([0x80, stopMidiNote, 0]); // Note off
+                        showStatus(`Sent ${currentPhonemes.length} MIDI notes successfully!`, 'success');
+                        sendBtn.disabled = false;
+                    }, 110);
                     return;
                 }
 
                 const phoneme = currentPhonemes[noteIndex];
-                const midiNote = phonemeToMIDI[phoneme];
+                const midiNote = phonemeToMIDI[phoneme] + MIDI_NOTE_OFFSET;
 
-                if (midiNote !== undefined) {
+                if (phonemeToMIDI[phoneme] !== undefined) {
                     // Get custom duration, velocity, and pitch for this phoneme position
                     const duration = phonemeDurations[noteIndex] || 100;
                     const velocity = phonemeVelocities[noteIndex] || 100;
@@ -1181,8 +1191,8 @@
             let lastTick = 0;
 
             currentPhonemes.forEach((phoneme, index) => {
-                const midiNote = phonemeToMIDI[phoneme];
-                if (midiNote === undefined) {
+                const midiNote = phonemeToMIDI[phoneme] + MIDI_NOTE_OFFSET;
+                if (phonemeToMIDI[phoneme] === undefined) {
                     return;
                 }
 
@@ -1202,6 +1212,15 @@
                 trackEvents.push(0x80, midiNote, 0x00);
                 lastTick = 0;
             });
+
+            // Add STOP phoneme at the end
+            const stopMidiNote = phonemeToMIDI['STOP'] + MIDI_NOTE_OFFSET;
+            trackEvents.push(...encodeVariableLength(0));
+            trackEvents.push(0xB0, 0x02, 64); // Default pitch
+            trackEvents.push(0x00);
+            trackEvents.push(0x90, stopMidiNote, 100);
+            trackEvents.push(...encodeVariableLength(100)); // 100ms duration for STOP
+            trackEvents.push(0x80, stopMidiNote, 0x00);
 
             trackEvents.push(0x00);
             trackEvents.push(0xFF, 0x2F, 0x00);
