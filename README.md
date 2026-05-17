@@ -1,20 +1,22 @@
-# Robovox IPA Translator
+# Robotrax IPA Translator
 
-**Version 1.1** — A browser-based tool that converts English text into IPA, maps IPA to Robovox SC-02 phonemes, and sends the sequence as MIDI notes to a connected synth or exports it as a `.mid` file.
+**Version 1.1** — A browser-based tool that converts English text into IPA, maps IPA to Robotrax / Votrax SC-01 phonemes, and sends the sequence as MIDI notes to a connected synth or exports it as a `.mid` file.
 
-![Robovox IPA Translator interface](interface.png)
+**Live page:** https://deladriere.github.io/Robotrax_translator/
+
+![Robotrax IPA Translator interface](interface.png)
 
 ## What It Does
 
 - Converts typed text to an approximate IPA transcription.
-- Maps IPA symbols to Robovox SC-02 phoneme tokens.
+- Maps IPA symbols to Robotrax / Votrax SC-01 phoneme tokens.
 - Shows consonants as blue badges and vowels as red dropdowns (for quick vowel swapping).
 - Builds per-phoneme controls for:
   - duration (ms)
   - velocity
   - pitch (MIDI CC2)
 - Sends the phoneme sequence over Web MIDI, one note per phoneme.
-- **Download MIDI** saves a Standard MIDI File (`Robovox.mid`) for use in a DAW; no MIDI device is required. Export uses the same per-phoneme duration, velocity, and CC2 pitch as the on-screen controls (timing is based on 120 BPM in the file).
+- **Download MIDI** saves a Standard MIDI File (`Robotrax.mid`) for use in a DAW; no MIDI device is required. Export uses the same per-phoneme duration, velocity, and CC2 pitch as the on-screen controls (timing is based on 120 BPM in the file).
 
 ## Project Structure
 
@@ -22,7 +24,7 @@
 
 ## How To Run
 
-1. Open `index.html` in a modern browser with Web MIDI support (Chrome/Edge recommended), or visit the GitHub Pages site URL if the repo has Pages enabled.
+1. Open `index.html` in a modern browser with Web MIDI support (Chrome/Edge recommended), or visit the live page: https://deladriere.github.io/Robotrax_translator/
 2. Connect your MIDI output:
    - Click **Connect MIDI Device**
    - Select your output device in the dialog
@@ -31,7 +33,7 @@
 4. Optionally adjust phoneme duration/velocity/pitch controls.
 5. Output the sequence:
    - Click **Send MIDI Notes** (requires a connected MIDI device).
-   - Or click **Download MIDI** to save `Robovox.mid` (works without a device).
+   - Or click **Download MIDI** to save `Robotrax.mid` (works without a device).
    - Or use the keyboard shortcut below for live send.
 
 ## Keyboard Controls
@@ -49,7 +51,7 @@
 
 - The app includes two conversion stages:
   - `textToIPA(...)`: dictionary + simple fallback rules.
-  - IPA to SC-02 mapping via `ipaToSC02`.
+  - IPA to SC-01 mapping via `ipaToSC01`.
 - During MIDI send:
   - CC2 pitch is sent first.
   - Then Note On.
