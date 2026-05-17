@@ -485,7 +485,16 @@
     <div class="main-container">
         <div class="container">
             <div class="title-block">
-                <h1>🤖 Robotrax IPA Translator</h1>
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr>
+                        <td style="vertical-align: middle; padding-right: 20px; width: 80px;">
+                            <img src="chip.png" alt="Chip" style="width: 100%; height: auto;">
+                        </td>
+                        <td style="vertical-align: middle;">
+                            <h1 style="margin: 0;">Robotrax IPA Translator</h1>
+                        </td>
+                    </tr>
+                </table>
                 <p class="app-version">Version 1.0</p>
             </div>
 
@@ -499,7 +508,8 @@
                             swap
                             sounds quickly.</li>
                         <li>The <strong>Phoneme Controls</strong> panel sets per-token <strong>duration</strong> (ms),
-                            <strong>velocity</strong>, <strong>inflection</strong> (sent as MIDI CC1), and <strong>pitch</strong> (sent as MIDI CC2), used for both live
+                            <strong>velocity</strong>, <strong>inflection</strong> (sent as MIDI CC1), and
+                            <strong>pitch</strong> (sent as MIDI CC2), used for both live
                             output and export.
                         </li>
                         <li><strong>Connect MIDI Device</strong> then <strong>Send MIDI Notes</strong> plays the
@@ -560,7 +570,7 @@
         <div class="phoneme-controls">
             <h3>🎛️ Phoneme Controls</h3>
             <div class="description-row">
-                <p>Adjust the duration of each phoneme before sending MIDI</p>
+                <p>Adjust controls, then press <strong>Send MIDI Notes</strong> (or press <kbd>Space</kbd>)</p>
                 <button class="reset-button" onclick="resetAllSliders()">🔄 Reset All</button>
             </div>
             <div id="phonemeControlsList">
@@ -984,7 +994,7 @@
 
                 // Create NexusUI slider
                 try {
-                    if (typeof Nexus !== 'undefined' && Nexus.Slider) {
+                    if (typeof Nexus !== 'undefined' && Nexus.Slider && Nexus.RadioButton) {
                         const durationSlider = new Nexus.Slider(`#duration-slider-${index}`, {
                             'size': [120, 18],
                             'mode': 'relative',
@@ -1004,14 +1014,11 @@
                             'value': 100
                         });
 
-                        // Inflection slider (CC1)
-                        const inflectionSlider = new Nexus.Slider(`#inflection-slider-${index}`, {
-                            'size': [120, 18],
-                            'mode': 'relative',
-                            'min': 0,
-                            'max': 127,
-                            'step': 1,
-                            'value': 0
+                        // Inflection radio button (CC1) - 4 values mapped to 0, 42, 85, 127
+                        const inflectionRadio = new Nexus.RadioButton(`#inflection-slider-${index}`, {
+                            'size': [120, 25],
+                            'numberOfButtons': 4,
+                            'active': 0
                         });
 
                         // Pitch slider
@@ -1036,10 +1043,12 @@
                             phonemeVelocities[index] = Math.round(v);
                         });
 
-                        // Inflection slider event (CC1)
-                        inflectionSlider.on('change', function (v) {
-                            inflectionDisplay.textContent = Math.round(v);
-                            phonemeInflections[index] = Math.round(v);
+                        // Inflection radio button event (CC1)
+                        inflectionRadio.on('change', function (v) {
+                            const ccValues = [0, 42, 85, 127];
+                            const ccValue = ccValues[v];
+                            inflectionDisplay.textContent = ccValue;
+                            phonemeInflections[index] = ccValue;
                         });
 
                         // Pitch slider event
@@ -1048,7 +1057,7 @@
                             phonemePitches[index] = Math.round(v);
                         });
 
-                        phonemeSliders.push(durationSlider, velocitySlider, inflectionSlider, pitchSlider);
+                        phonemeSliders.push(durationSlider, velocitySlider, inflectionRadio, pitchSlider);
                     } else {
                         throw new Error('NexusUI not loaded');
                     }
@@ -1076,15 +1085,64 @@
                     velocityFallbackSlider.style.width = '120px';
                     velocityContainer.appendChild(velocityFallbackSlider);
 
-                    // Inflection slider (CC1)
-                    const inflectionFallbackSlider = document.createElement('input');
-                    inflectionFallbackSlider.type = 'range';
-                    inflectionFallbackSlider.min = '0';
-                    inflectionFallbackSlider.max = '127';
-                    inflectionFallbackSlider.step = '1';
-                    inflectionFallbackSlider.value = '0';
-                    inflectionFallbackSlider.style.width = '120px';
-                    inflectionContainer.appendChild(inflectionFallbackSlider);
+                    // Inflection radio button fallback (CC1) - 4 buttons mapped to 0, 42, 85, 127
+                    const inflectionButtonGroup = document.createElement('div');
+                    inflectionButtonGroup.style.display = 'flex';
+                    inflectionButtonGroup.style.gap = '4px';
+                    inflectionButtonGroup.style.justifyContent = 'center';
+                    
+                    const ccValues = [0, 42, 85, 127];
+                    let activeInflectionButton = 0;
+                    
+                    ccValues.forEach((ccValue, btnIndex) => {
+                        const btn = document.createElement('button');
+                        btn.textContent = btnIndex;
+                        btn.dataset.index = btnIndex;
+                        btn.style.padding = '4px 8px';
+                        btn.style.minWidth = '24px';
+                        btn.style.borderRadius = '4px';
+                        btn.style.border = '2px solid #ccc';
+                        btn.style.background = btnIndex === 0 ? '#667eea' : '#f0f0f0';
+                        btn.style.color = btnIndex === 0 ? '#fff' : '#333';
+                        btn.style.cursor = 'pointer';
+                        btn.style.fontSize = '12px';
+                        btn.style.fontWeight = 'bold';
+                        btn.style.transition = 'all 0.2s';
+                        
+                        btn.addEventListener('click', () => {
+                            // Update button styles
+                            inflectionButtonGroup.querySelectorAll('button').forEach((b) => {
+                                if (parseInt(b.dataset.index) === btnIndex) {
+                                    b.style.background = '#667eea';
+                                    b.style.color = '#fff';
+                                    b.style.borderColor = '#667eea';
+                                } else {
+                                    b.style.background = '#f0f0f0';
+                                    b.style.color = '#333';
+                                    b.style.borderColor = '#ccc';
+                                }
+                            });
+                            activeInflectionButton = btnIndex;
+                            inflectionDisplay.textContent = ccValues[btnIndex];
+                            phonemeInflections[index] = ccValues[btnIndex];
+                        });
+                        
+                        btn.addEventListener('mouseover', () => {
+                            if (parseInt(btn.dataset.index) !== activeInflectionButton) {
+                                btn.style.background = '#e0e0e0';
+                            }
+                        });
+                        
+                        btn.addEventListener('mouseout', () => {
+                            if (parseInt(btn.dataset.index) !== activeInflectionButton) {
+                                btn.style.background = '#f0f0f0';
+                            }
+                        });
+                        
+                        inflectionButtonGroup.appendChild(btn);
+                    });
+                    
+                    inflectionContainer.appendChild(inflectionButtonGroup);
 
                     // Pitch slider
                     const pitchFallbackSlider = document.createElement('input');
@@ -1108,13 +1166,6 @@
                         const value = parseInt(e.target.value);
                         velocityDisplay.textContent = value;
                         phonemeVelocities[index] = value;
-                    });
-
-                    // Inflection slider event (CC1)
-                    inflectionFallbackSlider.addEventListener('input', function (e) {
-                        const value = parseInt(e.target.value);
-                        inflectionDisplay.textContent = value;
-                        phonemeInflections[index] = value;
                     });
 
                     // Pitch slider event
