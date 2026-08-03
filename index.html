@@ -494,6 +494,37 @@
             justify-content: center;
             margin-bottom: 20px;
         }
+
+        .duration-mode-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .duration-mode-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            color: #333;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .duration-mode-toggle input {
+            width: 18px;
+            height: 18px;
+            accent-color: #667eea;
+            cursor: pointer;
+        }
+
+        .duration-mode-status {
+            color: #666;
+            font-size: 13px;
+        }
     </style>
 </head>
 
@@ -525,11 +556,17 @@
                             phonemes (official table). Consonants are blue badges; vowels are red dropdowns so you can
                             swap
                             sounds quickly.</li>
-                        <li>The <strong>Phoneme Controls</strong> panel sets per-token <strong>duration</strong> (ms),
-                            <strong>velocity</strong>, <strong>inflection</strong> (sent as MIDI CC1), and
+                        <li>The <strong>Phoneme Controls</strong> panel sets per-token <strong>duration / spacing</strong>
+                            (ms), <strong>velocity</strong>, <strong>inflection</strong> (sent as MIDI CC1), and
                             <strong>pitch</strong> (sent as MIDI CC2), used for both live
                             output and export.
                         </li>
+                        <li>In real-chip mode, each duration slider starts at the phoneme's minimum duration from the
+                            <a href="SC-01_Datasheet.pdf" target="_blank" rel="noopener noreferrer">SC-01
+                                datasheet</a>. The chip controls its own timing, so increasing the slider adds time
+                            before the next phoneme. Enable <strong>Robotrax emulator: allow short durations</strong>
+                            to use a 10 ms minimum with the future interruptible software emulator. The selected mode
+                            is stored in this browser.</li>
                         <li><strong>Connect MIDI Device</strong> then <strong>Send MIDI Notes</strong> plays the
                             sequence
                             over Web MIDI (Chrome/Edge). With the text field <em>not</em> focused, <kbd>Space</kbd>
@@ -587,6 +624,13 @@
 
         <div class="phoneme-controls">
             <h3>🎛️ Phoneme Controls</h3>
+            <div class="duration-mode-row">
+                <label class="duration-mode-toggle" for="emulatorDurationModeToggle">
+                    <input type="checkbox" id="emulatorDurationModeToggle">
+                    <span>Robotrax emulator: allow short durations</span>
+                </label>
+                <span id="durationModeStatus" class="duration-mode-status"></span>
+            </div>
             <div class="description-row">
                 <p>Adjust controls, then press <strong>Send MIDI Notes</strong> (or press <kbd>Space</kbd>)</p>
                 <button class="reset-button" onclick="resetAllSliders()">🔄 Reset All</button>
@@ -683,6 +727,26 @@
             'PA1': 62,
             'STOP': 63
         };
+
+        // Typical phoneme durations at the datasheet's standard 720 kHz master clock.
+        const SC01_PHONEME_DURATIONS_MS = Object.freeze({
+            'EH3': 59, 'EH2': 71, 'EH1': 121, 'PA0': 47,
+            'DT': 47, 'A2': 71, 'A1': 103, 'ZH': 90,
+            'AH2': 71, 'I3': 55, 'I2': 80, 'I1': 121,
+            'M': 103, 'N': 80, 'B': 71, 'V': 71,
+            'CH': 71, 'SH': 121, 'Z': 71, 'AW1': 146,
+            'NG': 121, 'AH1': 146, 'OO1': 103, 'OO': 185,
+            'L': 103, 'K': 80, 'J': 47, 'H': 71,
+            'G': 71, 'F': 103, 'D': 55, 'S': 90,
+            'A': 185, 'AY': 65, 'Y1': 80, 'UH3': 47,
+            'AH': 250, 'P': 103, 'O': 185, 'I': 185,
+            'U': 185, 'Y': 103, 'T': 71, 'R': 90,
+            'E': 185, 'W': 80, 'AE': 185, 'AE1': 103,
+            'AW2': 90, 'UH2': 71, 'UH1': 103, 'UH': 185,
+            'O2': 80, 'O1': 121, 'IU': 59, 'U1': 90,
+            'THV': 80, 'TH': 71, 'ER': 146, 'EH': 185,
+            'E1': 121, 'AW': 250, 'PA1': 185, 'STOP': 47
+        });
 
         // IPA to SC-01 mapping table
         const ipaToSC01 = {
@@ -813,6 +877,48 @@
         let phonemeVelocities = []; // Array by position instead of object by phoneme
         let phonemeInflections = []; // Array by position instead of object by phoneme
         let phonemePitches = []; // Array by position instead of object by phoneme
+        const DURATION_MODE_STORAGE_KEY = 'robotraxDurationMode';
+        const EMULATOR_MIN_DURATION_MS = 10;
+        let emulatorDurationMode = loadDurationMode();
+
+        function loadDurationMode() {
+            try {
+                return localStorage.getItem(DURATION_MODE_STORAGE_KEY) === 'emulator';
+            } catch (error) {
+                console.warn('Duration mode could not be loaded from browser storage:', error);
+                return false;
+            }
+        }
+
+        function saveDurationMode() {
+            try {
+                localStorage.setItem(DURATION_MODE_STORAGE_KEY, emulatorDurationMode ? 'emulator' : 'real-chip');
+            } catch (error) {
+                console.warn('Duration mode could not be saved in browser storage:', error);
+            }
+        }
+
+        function getMinimumDuration(phoneme) {
+            return emulatorDurationMode
+                ? EMULATOR_MIN_DURATION_MS
+                : SC01_PHONEME_DURATIONS_MS[phoneme];
+        }
+
+        function updateDurationModeUI() {
+            const toggle = document.getElementById('emulatorDurationModeToggle');
+            const status = document.getElementById('durationModeStatus');
+            toggle.checked = emulatorDurationMode;
+            status.textContent = emulatorDurationMode
+                ? '10 ms minimum'
+                : 'Real SC-01 datasheet minimums';
+        }
+
+        function handleDurationModeChange(event) {
+            emulatorDurationMode = event.target.checked;
+            saveDurationMode();
+            updateDurationModeUI();
+            createPhonemeControls(currentPhonemes, true);
+        }
 
         // Define vowel phonemes for dropdown replacement
         const vowelPhonemes = ['A', 'A1', 'A2', 'AE', 'AE1', 'AH', 'AH1', 'AH2', 'AW', 'AW1', 'AW2', 'AY', 'E', 'E1', 'EH', 'EH1', 'EH2', 'EH3', 'ER', 'I', 'I1', 'I2', 'I3', 'IU', 'O', 'O1', 'O2', 'OO', 'OO1', 'U', 'U1', 'UH', 'UH1', 'UH2', 'UH3', 'Y', 'Y1'];
@@ -876,7 +982,7 @@
             currentPhonemes[phonemeIndex] = newValue;
 
             // Update the phoneme controls on the right
-            createPhonemeControls(currentPhonemes);
+            createPhonemeControls(currentPhonemes, true);
 
             console.log(`Vowel changed to: ${newValue} at index ${phonemeIndex}`);
         }
@@ -899,8 +1005,12 @@
             });
         }
 
-        function createPhonemeControls(phonemes) {
+        function createPhonemeControls(phonemes, preserveValues = false) {
             const controlsList = document.getElementById('phonemeControlsList');
+            const previousDurations = preserveValues ? [...phonemeDurations] : [];
+            const previousVelocities = preserveValues ? [...phonemeVelocities] : [];
+            const previousInflections = preserveValues ? [...phonemeInflections] : [];
+            const previousPitches = preserveValues ? [...phonemePitches] : [];
             controlsList.innerHTML = '';
             phonemeSliders = [];
             phonemeDurations = [];
@@ -933,6 +1043,15 @@
             // Create rows for each phoneme
             phonemes.forEach((phoneme, index) => {
                 const row = document.createElement('tr');
+                const minimumDuration = getMinimumDuration(phoneme);
+                const initialDuration = Number.isFinite(previousDurations[index])
+                    ? Math.max(minimumDuration, previousDurations[index])
+                    : minimumDuration;
+                const initialVelocity = Number.isFinite(previousVelocities[index]) ? previousVelocities[index] : 100;
+                const initialInflection = Number.isFinite(previousInflections[index]) ? previousInflections[index] : 0;
+                const initialPitch = Number.isFinite(previousPitches[index]) ? previousPitches[index] : 64;
+                const inflectionValues = [0, 42, 85, 127];
+                const initialInflectionIndex = Math.max(0, inflectionValues.indexOf(initialInflection));
 
                 // Column 1: Phoneme
                 const phonemeCell = document.createElement('td');
@@ -957,7 +1076,10 @@
                 const durationDisplay = document.createElement('div');
                 durationDisplay.className = 'phoneme-display';
                 durationDisplay.id = `duration-${index}`;
-                durationDisplay.textContent = '100ms';
+                durationDisplay.textContent = initialDuration + 'ms';
+                durationCell.title = emulatorDurationMode
+                    ? 'Robotrax emulator minimum: 10 ms'
+                    : `SC-01 datasheet minimum at 720 kHz: ${minimumDuration} ms`;
 
                 durationCell.appendChild(durationContainer);
                 durationCell.appendChild(durationDisplay);
@@ -972,7 +1094,7 @@
                 const velocityDisplay = document.createElement('div');
                 velocityDisplay.className = 'phoneme-display';
                 velocityDisplay.id = `velocity-${index}`;
-                velocityDisplay.textContent = '100';
+                velocityDisplay.textContent = initialVelocity;
 
                 velocityCell.appendChild(velocityContainer);
                 velocityCell.appendChild(velocityDisplay);
@@ -987,7 +1109,7 @@
                 const inflectionDisplay = document.createElement('div');
                 inflectionDisplay.className = 'phoneme-display';
                 inflectionDisplay.id = `inflection-${index}`;
-                inflectionDisplay.textContent = '0';
+                inflectionDisplay.textContent = initialInflection;
 
                 inflectionCell.appendChild(inflectionContainer);
                 inflectionCell.appendChild(inflectionDisplay);
@@ -1002,7 +1124,7 @@
                 const pitchDisplay = document.createElement('div');
                 pitchDisplay.className = 'phoneme-display';
                 pitchDisplay.id = `pitch-${index}`;
-                pitchDisplay.textContent = '64';
+                pitchDisplay.textContent = initialPitch;
 
                 pitchCell.appendChild(pitchContainer);
                 pitchCell.appendChild(pitchDisplay);
@@ -1016,10 +1138,10 @@
                         const durationSlider = new Nexus.Slider(`#duration-slider-${index}`, {
                             'size': [120, 18],
                             'mode': 'relative',
-                            'min': 50,
+                            'min': minimumDuration,
                             'max': 1000,
                             'step': 10,
-                            'value': 100
+                            'value': initialDuration
                         });
 
                         // Velocity slider
@@ -1029,14 +1151,14 @@
                             'min': 1,
                             'max': 127,
                             'step': 1,
-                            'value': 100
+                            'value': initialVelocity
                         });
 
                         // Inflection radio button (CC1) - 4 values mapped to 0, 42, 85, 127
                         const inflectionRadio = new Nexus.RadioButton(`#inflection-slider-${index}`, {
                             'size': [120, 25],
                             'numberOfButtons': 4,
-                            'active': 0
+                            'active': initialInflectionIndex
                         });
 
                         // Pitch slider
@@ -1046,7 +1168,7 @@
                             'min': 0,
                             'max': 127,
                             'step': 1,
-                            'value': 64
+                            'value': initialPitch
                         });
 
                         // Duration slider event
@@ -1086,10 +1208,10 @@
                     // Duration slider
                     const durationFallbackSlider = document.createElement('input');
                     durationFallbackSlider.type = 'range';
-                    durationFallbackSlider.min = '50';
+                    durationFallbackSlider.min = String(minimumDuration);
                     durationFallbackSlider.max = '1000';
                     durationFallbackSlider.step = '10';
-                    durationFallbackSlider.value = '100';
+                    durationFallbackSlider.value = String(initialDuration);
                     durationFallbackSlider.style.width = '120px';
                     durationContainer.appendChild(durationFallbackSlider);
 
@@ -1099,7 +1221,7 @@
                     velocityFallbackSlider.min = '1';
                     velocityFallbackSlider.max = '127';
                     velocityFallbackSlider.step = '1';
-                    velocityFallbackSlider.value = '100';
+                    velocityFallbackSlider.value = String(initialVelocity);
                     velocityFallbackSlider.style.width = '120px';
                     velocityContainer.appendChild(velocityFallbackSlider);
 
@@ -1109,8 +1231,8 @@
                     inflectionButtonGroup.style.gap = '4px';
                     inflectionButtonGroup.style.justifyContent = 'center';
                     
-                    const ccValues = [0, 42, 85, 127];
-                    let activeInflectionButton = 0;
+                    const ccValues = inflectionValues;
+                    let activeInflectionButton = initialInflectionIndex;
                     
                     ccValues.forEach((ccValue, btnIndex) => {
                         const btn = document.createElement('button');
@@ -1120,8 +1242,8 @@
                         btn.style.minWidth = '24px';
                         btn.style.borderRadius = '4px';
                         btn.style.border = '2px solid #ccc';
-                        btn.style.background = btnIndex === 0 ? '#667eea' : '#f0f0f0';
-                        btn.style.color = btnIndex === 0 ? '#fff' : '#333';
+                        btn.style.background = btnIndex === initialInflectionIndex ? '#667eea' : '#f0f0f0';
+                        btn.style.color = btnIndex === initialInflectionIndex ? '#fff' : '#333';
                         btn.style.cursor = 'pointer';
                         btn.style.fontSize = '12px';
                         btn.style.fontWeight = 'bold';
@@ -1168,7 +1290,7 @@
                     pitchFallbackSlider.min = '0';
                     pitchFallbackSlider.max = '127';
                     pitchFallbackSlider.step = '1';
-                    pitchFallbackSlider.value = '64';
+                    pitchFallbackSlider.value = String(initialPitch);
                     pitchFallbackSlider.style.width = '120px';
                     pitchContainer.appendChild(pitchFallbackSlider);
 
@@ -1195,10 +1317,10 @@
                 }
 
                 // Store duration, velocity, inflection, and pitch by position
-                phonemeDurations[index] = 100;
-                phonemeVelocities[index] = 100;
-                phonemeInflections[index] = 0;
-                phonemePitches[index] = 64;
+                phonemeDurations[index] = initialDuration;
+                phonemeVelocities[index] = initialVelocity;
+                phonemeInflections[index] = initialInflection;
+                phonemePitches[index] = initialPitch;
             });
 
             controlsList.appendChild(table);
@@ -1207,7 +1329,7 @@
         function resetAllSliders() {
             // Reset stored values to defaults by position
             currentPhonemes.forEach((phoneme, index) => {
-                phonemeDurations[index] = 100;
+                phonemeDurations[index] = getMinimumDuration(phoneme);
                 phonemeVelocities[index] = 100;
                 phonemeInflections[index] = 0;
                 phonemePitches[index] = 64;
@@ -1576,6 +1698,9 @@
 
         // Convert on page load
         window.onload = function () {
+            const durationModeToggle = document.getElementById('emulatorDurationModeToggle');
+            durationModeToggle.addEventListener('change', handleDurationModeChange);
+            updateDurationModeUI();
             convertToPhonemes();
         };
     </script>
