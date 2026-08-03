@@ -7,546 +7,894 @@
     <title>Robotrax IPA Translator</title>
     <script src="https://cdn.jsdelivr.net/npm/nexusui@2.1.0/dist/NexusUI.js"></script>
     <style>
+        :root {
+            color-scheme: dark;
+            --page: #090a09;
+            --panel: #121411;
+            --panel-raised: #181a17;
+            --well: #0d0f0d;
+            --line: #4e4a3f;
+            --line-soft: #302f29;
+            --legend: #d8ceb8;
+            --muted: #978e7b;
+            --amber: #e6a52f;
+            --amber-soft: #c68c2a;
+            --olive: #4e5932;
+            --olive-bright: #849454;
+            --rust: #76291f;
+            --rust-bright: #a84431;
+            --steel: #263641;
+            --focus: #f2bd55;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            background: var(--page);
+        }
+
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 20px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
             min-height: 100vh;
+            padding: 10px;
+            background: var(--page);
+            color: var(--legend);
+            font-family: "Avenir Next Condensed", "Arial Narrow", "Roboto Condensed", "Helvetica Neue", Arial, sans-serif;
+            letter-spacing: 0.015em;
         }
 
-        .main-container {
-            display: flex;
-            gap: 20px;
-            align-items: flex-start;
+        button,
+        input,
+        select {
+            font: inherit;
         }
 
-        .container {
-            background: white;
-            border-radius: 15px;
-            padding: 30px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-            flex: 1;
+        button,
+        select,
+        summary,
+        input[type="checkbox"] {
+            cursor: pointer;
         }
 
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible,
+        summary:focus-visible,
+        a:focus-visible {
+            outline: 2px solid var(--focus);
+            outline-offset: 3px;
+        }
+
+        .instrument-shell {
+            width: min(1480px, 100%);
+            margin: 0 auto;
+        }
+
+        .title-block,
+        .container,
         .phoneme-controls {
-            background: white;
-            border-radius: 15px;
-            padding: 30px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-            width: 820px;
-            max-height: 80vh;
-            overflow-y: auto;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 3px;
+            box-shadow: 0 0 0 3px #050605, 0 8px 22px rgba(0, 0, 0, 0.48);
         }
 
         .title-block {
-            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            min-height: 168px;
+            padding: 18px 30px;
+            margin-bottom: 16px;
+        }
+
+        .chip-mark {
+            width: 230px;
+            flex: 0 0 230px;
+            margin-right: 36px;
+        }
+
+        .chip-mark img {
+            display: block;
+            width: 100%;
+            height: 120px;
+            object-fit: contain;
+            object-position: left center;
+            filter: saturate(0.75) contrast(1.08) brightness(0.86);
+        }
+
+        .title-copy {
+            min-width: 0;
         }
 
         .title-block h1 {
-            text-align: center;
-            color: #333;
-            margin: 0 0 6px;
+            margin: 0;
+            color: var(--legend);
+            font-family: "DIN Condensed", "Avenir Next Condensed", "Arial Narrow", sans-serif;
+            font-size: clamp(34px, 4vw, 54px);
+            font-weight: 700;
+            line-height: 0.98;
+            letter-spacing: 0.015em;
+        }
+
+        .title-meta {
+            display: flex;
+            align-items: baseline;
+            gap: 18px;
+            margin-top: 14px;
         }
 
         .app-version {
-            text-align: center;
-            font-size: 11px;
-            color: #999;
             margin: 0;
-            letter-spacing: 0.02em;
+            color: var(--muted);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 13px;
         }
 
         .source-link {
-            display: block;
-            text-align: center;
-            margin-top: 8px;
-            color: #667eea;
+            color: var(--amber-soft);
             font-size: 13px;
-            font-weight: 600;
+            font-weight: 700;
             text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
         }
 
-        .source-link:hover,
-        .source-link:focus {
-            color: #4f5fc9;
+        .source-link:hover {
+            color: var(--amber);
             text-decoration: underline;
         }
 
+        .main-container {
+            display: grid;
+            grid-template-columns: minmax(330px, 0.36fr) minmax(700px, 0.64fr);
+            gap: 16px;
+            align-items: stretch;
+        }
+
+        .container,
+        .phoneme-controls {
+            min-width: 0;
+            padding: 12px;
+        }
+
+        .phoneme-controls {
+            max-height: calc(100vh - 214px);
+            overflow: auto;
+            scrollbar-color: var(--line) var(--well);
+        }
+
+        .info,
+        .input-group,
+        .output-box,
+        .midi-section,
+        .control-heading,
+        .duration-mode-row,
+        .description-row,
+        #phonemeControlsList {
+            border: 1px solid var(--line);
+            background: var(--panel-raised);
+        }
+
+        .info {
+            margin: 0;
+            color: var(--legend);
+        }
+
+        .info summary {
+            min-height: 54px;
+            padding: 16px 18px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            user-select: none;
+        }
+
+        .info summary::marker {
+            color: var(--amber);
+        }
+
+        .info[open] summary {
+            border-bottom: 1px solid var(--line);
+        }
+
+        .info-body {
+            padding: 12px 18px 16px;
+            color: #bdb49f;
+            font-size: 14px;
+        }
+
+        .info-body ul {
+            margin: 0;
+            padding-left: 1.3em;
+            line-height: 1.55;
+        }
+
+        .info-body li + li {
+            margin-top: 8px;
+        }
+
+        .info-body a {
+            color: var(--amber);
+        }
+
+        .info-body kbd {
+            padding: 1px 5px;
+            border: 1px solid var(--line);
+            background: var(--well);
+            color: var(--legend);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        }
+
         .input-group {
-            margin-bottom: 20px;
+            padding: 21px 16px;
+            margin-bottom: 0;
+            border-top: 0;
         }
 
         label {
             display: block;
             margin-bottom: 8px;
-            font-weight: bold;
-            color: #555;
+            color: var(--legend);
+            font-size: 14px;
+            font-weight: 700;
         }
 
         input[type="text"] {
             width: 100%;
-            padding: 15px;
-            border: 2px solid #ddd;
-            border-radius: 8px;
-            font-size: 18px;
-            box-sizing: border-box;
-            transition: border-color 0.3s;
+            padding: 13px 14px;
+            border: 1px solid #5a5548;
+            border-radius: 2px;
+            background: var(--well);
+            color: var(--amber);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 19px;
+            caret-color: var(--amber);
         }
 
-        input[type="text"]:focus {
-            outline: none;
-            border-color: #667eea;
+        input[type="text"]::placeholder {
+            color: #6f695b;
         }
 
         .output-section {
-            margin-top: 20px;
+            margin: 0;
         }
 
         .output-box {
-            background: #f8f9fa;
-            border: 2px solid #e9ecef;
-            border-radius: 8px;
-            padding: 20px;
-            margin-top: 10px;
-            min-height: 80px;
+            padding: 16px;
+            margin-bottom: 0;
+            border-top: 0;
+            min-height: 140px;
+        }
+
+        .output-box:first-child {
+            min-height: 174px;
+        }
+
+        .output-box > div:first-child,
+        .midi-section h3 {
+            color: var(--legend);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.035em;
         }
 
         .ipa-text {
-            font-family: 'Times New Roman', serif;
+            margin: 18px 0 4px;
+            color: var(--amber);
+            font-family: Georgia, "Times New Roman", serif;
             font-size: 28px;
-            line-height: 1.6;
-            color: #333;
+            line-height: 1.4;
             text-align: center;
-            margin: 20px 0;
         }
 
         .robotrax-text {
-            font-family: 'Courier New', monospace;
-            font-size: 24px;
+            margin: 14px 0 2px;
+            color: var(--legend);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 18px;
             line-height: 1.8;
-            color: #2c3e50;
+            text-align: left;
+        }
+
+        .phoneme,
+        .phoneme-dropdown,
+        .phoneme-label {
+            min-width: 52px;
+            border: 1px solid #52606a;
+            border-radius: 2px;
+            background: var(--steel);
+            color: var(--legend);
+            box-shadow: inset 0 0 0 1px #101719, 0 2px 4px rgba(0, 0, 0, 0.45);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-weight: 700;
             text-align: center;
-            margin: 20px 0;
         }
 
-        .phoneme {
-            display: inline-block;
-            background: #3498db;
-            color: white;
-            padding: 8px 12px;
-            margin: 4px;
-            border-radius: 6px;
-            font-weight: bold;
-            font-size: 20px;
-            height: 36px;
-            line-height: 20px;
-            box-sizing: border-box;
-            vertical-align: top;
-        }
-
+        .phoneme,
         .phoneme-dropdown {
             display: inline-block;
-            background: #e74c3c;
-            color: white;
-            padding: 8px 12px;
-            margin: 4px;
-            border-radius: 6px;
-            font-weight: bold;
-            font-size: 20px;
-            border: none;
-            cursor: pointer;
-            min-width: 60px;
-            height: 36px;
-            line-height: 20px;
-            box-sizing: border-box;
+            height: 42px;
+            padding: 9px 11px;
+            margin: 4px 5px 4px 0;
+            font-size: 17px;
+            line-height: 21px;
             vertical-align: top;
+        }
+
+        .phoneme-dropdown,
+        .phoneme-label.vowel {
+            border-color: #a64e3d;
+            background: var(--rust);
+            color: #f0d6ad;
         }
 
         .phoneme-dropdown option {
-            background: white;
-            color: #333;
-            padding: 4px;
-        }
-
-        .phoneme-dropdown:focus {
-            outline: 2px solid #f39c12;
-            outline-offset: 2px;
-        }
-
-        .info {
-            background: #d1ecf1;
-            border: 1px solid #bee5eb;
-            border-radius: 4px;
-            padding: 15px;
-            margin-bottom: 20px;
-            color: #0c5460;
-        }
-
-        .info summary {
-            cursor: pointer;
-            font-weight: bold;
-            user-select: none;
-            list-style-position: outside;
-        }
-
-        .info summary::-webkit-details-marker {
-            color: #0c5460;
-        }
-
-        .info[open] summary {
-            margin-bottom: 12px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid rgba(12, 84, 96, 0.15);
-        }
-
-        .info-body {
-            margin: 0;
-        }
-
-        .info-body ul {
-            margin: 0;
-            padding-left: 1.35em;
-            line-height: 1.5;
-        }
-
-        .info-body li {
-            margin-bottom: 0.4em;
-        }
-
-        .info-body li:last-child {
-            margin-bottom: 0;
-        }
-
-        .info-body kbd {
-            font-family: inherit;
-            font-size: 0.95em;
-            padding: 0.1em 0.45em;
-            border-radius: 4px;
-            border: 1px solid rgba(12, 84, 96, 0.35);
-            background: rgba(255, 255, 255, 0.6);
-        }
-
-        .loading {
-            text-align: center;
-            color: #667eea;
-            font-style: italic;
+            background: var(--panel);
+            color: var(--legend);
         }
 
         .midi-section {
-            margin-top: 20px;
-            padding: 20px;
-            background: #f8f9fa;
-            border-radius: 8px;
-            border: 2px solid #e9ecef;
+            padding: 13px 14px;
+            margin-top: 12px;
+        }
+
+        .midi-section h3 {
+            margin: 0 0 8px;
+            font-family: "DIN Condensed", "Avenir Next Condensed", "Arial Narrow", sans-serif;
+            font-size: 17px;
+        }
+
+        .midi-section p {
+            margin: 0;
+            max-width: 390px;
+            color: #bbb29e;
+            font-size: 15px;
+            line-height: 1.45;
         }
 
         .button-group {
-            display: flex;
-            gap: 10px;
-            margin-top: 15px;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .midi-btn,
+        .reset-button,
+        .dialog-btn {
+            border: 1px solid #6a654f;
+            border-radius: 2px;
+            background: #26291f;
+            color: var(--legend);
+            box-shadow: inset 0 0 0 1px #0a0b09, 0 3px 5px rgba(0, 0, 0, 0.45);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+            transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
         }
 
         .midi-btn {
-            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
-            color: white;
-            border: none;
-            padding: 12px 24px;
-            border-radius: 8px;
-            font-size: 16px;
-            cursor: pointer;
-            transition: transform 0.2s;
-            flex: 1;
+            min-height: 50px;
+            padding: 7px 8px;
+            font-size: 12px;
+            line-height: 1.15;
         }
 
-        .midi-btn:hover {
-            transform: translateY(-2px);
+        .midi-btn:first-child,
+        .download-btn {
+            border-color: #667447;
+            background: #27301f;
+        }
+
+        .disconnect-btn {
+            border-color: #70443b;
+            background: #2b1e1a;
+        }
+
+        .midi-btn:hover:not(:disabled),
+        .dialog-btn:hover,
+        .reset-button:hover {
+            border-color: var(--amber-soft);
+            background: #353326;
+            color: #f1d69d;
+        }
+
+        .midi-btn:active:not(:disabled),
+        .dialog-btn:active,
+        .reset-button:active {
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7);
         }
 
         .midi-btn:disabled {
-            background: #ccc;
+            border-color: #3a3933;
+            background: #191a18;
+            color: #625e54;
             cursor: not-allowed;
-            transform: none;
-        }
-
-        .download-btn {
-            background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+            box-shadow: none;
         }
 
         .status {
             margin-top: 10px;
-            padding: 10px;
-            border-radius: 4px;
-            font-size: 14px;
+            padding: 8px 10px;
+            border: 1px solid var(--line);
+            border-radius: 2px;
+            background: var(--well);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 12px;
+        }
+
+        .connection-status {
+            margin-bottom: 10px;
         }
 
         .status.success {
-            background: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
+            border-color: var(--olive-bright);
+            color: #c7d99a;
         }
 
         .status.error {
-            background: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
+            border-color: var(--rust-bright);
+            color: #e8a497;
         }
 
-        .midi-dialog {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.5);
-            display: none;
-            justify-content: center;
-            align-items: center;
-            z-index: 1000;
-        }
-
-        .midi-dialog-content {
-            background: white;
-            padding: 30px;
-            border-radius: 15px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-            max-width: 500px;
-            width: 90%;
+        .loading {
+            color: var(--amber);
+            font-style: italic;
             text-align: center;
         }
 
-        .midi-dialog h3 {
-            margin-top: 0;
-            color: #333;
-        }
-
-        .device-list {
-            max-height: 200px;
-            overflow-y: auto;
-            margin: 20px 0;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-        }
-
-        .device-item {
-            padding: 12px;
-            border-bottom: 1px solid #eee;
-            cursor: pointer;
-            transition: background-color 0.2s;
-        }
-
-        .device-item:hover {
-            background-color: #f5f5f5;
-        }
-
-        .device-item:last-child {
-            border-bottom: none;
-        }
-
-        .device-item.selected {
-            background-color: #e3f2fd;
-            border-left: 4px solid #2196f3;
-        }
-
-        .dialog-buttons {
+        .control-heading {
             display: flex;
-            gap: 10px;
-            justify-content: center;
-            margin-top: 20px;
-        }
-
-        .dialog-btn {
-            padding: 10px 20px;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 16px;
-            transition: transform 0.2s;
-        }
-
-        .dialog-btn:hover {
-            transform: translateY(-2px);
-        }
-
-        .dialog-btn.primary {
-            background: #2196f3;
-            color: white;
-        }
-
-        .dialog-btn.secondary {
-            background: #f5f5f5;
-            color: #333;
-        }
-
-        .phoneme-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 10px;
-            table-layout: fixed;
-        }
-
-        .phoneme-table th {
-            background: #f8f9fa;
-            padding: 12px 8px;
-            text-align: center;
-            font-weight: bold;
-            color: #333;
-            border: 1px solid #dee2e6;
-        }
-
-        .phoneme-table th:nth-child(1) {
-            width: 9%;
-        }
-
-        .phoneme-table th:nth-child(2) {
-            width: 22%;
-        }
-
-        .phoneme-table th:nth-child(3) {
-            width: 20%;
-        }
-
-        .phoneme-table th:nth-child(4) {
-            width: 22%;
-        }
-
-        .phoneme-table th:nth-child(5) {
-            width: 27%;
-        }
-
-        .phoneme-table td {
-            padding: 12px 8px;
-            text-align: center;
-            border: 1px solid #dee2e6;
-            vertical-align: middle;
-        }
-
-        .phoneme-table tr:nth-child(even) {
-            background: #f8f9fa;
-        }
-
-        .phoneme-table tr:nth-child(odd) {
-            background: white;
-        }
-
-        .phoneme-label {
-            font-family: 'Courier New', monospace;
-            font-size: 18px;
-            font-weight: bold;
-            color: white;
-            background: #3498db;
-            padding: 8px 12px;
-            border-radius: 6px;
-            display: inline-block;
-            min-width: 50px;
-        }
-
-        .phoneme-label.vowel {
-            background: #e74c3c;
-        }
-
-        .phoneme-slider-container {
-            width: 100%;
-            margin: 5px 0;
-        }
-
-        .phoneme-display {
-            font-size: 14px;
-            color: #666;
-            font-weight: bold;
-            margin-top: 5px;
+            align-items: center;
+            min-height: 62px;
+            padding: 12px 18px;
+            margin-bottom: 12px;
         }
 
         .phoneme-controls h3 {
-            margin-top: 0;
-            color: #333;
-            text-align: center;
-            margin-bottom: 20px;
-        }
-
-        .phoneme-controls p {
-            color: #666;
-            text-align: center;
-            margin-bottom: 20px;
-            font-size: 14px;
-        }
-
-        .reset-button {
-            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
-            color: white;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 6px;
-            font-size: 12px;
-            cursor: pointer;
-            transition: transform 0.2s;
-            margin-left: 10px;
-        }
-
-        .reset-button:hover {
-            transform: translateY(-1px);
-        }
-
-        .description-row {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 20px;
+            margin: 0;
+            color: var(--legend);
+            font-family: "DIN Condensed", "Avenir Next Condensed", "Arial Narrow", sans-serif;
+            font-size: 25px;
+            text-transform: uppercase;
+            letter-spacing: 0.035em;
         }
 
         .duration-mode-row {
             display: flex;
             align-items: center;
-            justify-content: center;
-            gap: 12px;
+            justify-content: space-between;
+            min-height: 60px;
+            padding: 11px 14px;
+            margin-bottom: 0;
+            border-bottom: 0;
+            gap: 14px;
             flex-wrap: wrap;
-            margin-bottom: 14px;
         }
 
         .duration-mode-toggle {
             display: inline-flex;
             align-items: center;
-            gap: 9px;
-            color: #333;
+            gap: 10px;
+            margin: 0;
+            color: var(--legend);
             font-size: 14px;
-            font-weight: bold;
-            cursor: pointer;
+            font-weight: 700;
         }
 
         .duration-mode-toggle input {
-            width: 18px;
-            height: 18px;
-            accent-color: #667eea;
-            cursor: pointer;
+            appearance: none;
+            position: relative;
+            width: 44px;
+            height: 24px;
+            margin: 0;
+            border: 1px solid #6a654f;
+            border-radius: 999px;
+            background: var(--well);
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.72);
+            transition: background-color 120ms ease, border-color 120ms ease;
+        }
+
+        .duration-mode-toggle input::before {
+            content: "";
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 16px;
+            height: 16px;
+            border: 1px solid #9d957f;
+            border-radius: 50%;
+            background: #d3cab4;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.65);
+            transition: transform 120ms ease;
+        }
+
+        .duration-mode-toggle input:checked {
+            border-color: var(--olive-bright);
+            background: var(--olive);
+        }
+
+        .duration-mode-toggle input:checked::before {
+            transform: translateX(20px);
         }
 
         .duration-mode-status {
-            color: #666;
+            color: var(--amber-soft);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 12px;
+        }
+
+        .duration-mode-row .reset-button {
+            margin-left: auto;
+        }
+
+        .description-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            min-height: 52px;
+            padding: 9px 14px;
+            margin-bottom: 12px;
+        }
+
+        .phoneme-controls .description-row p {
+            margin: 0;
+            color: var(--muted);
             font-size: 13px;
+            text-align: left;
+        }
+
+        .reset-button {
+            flex: 0 0 auto;
+            padding: 10px 16px;
+            border-color: #9a4436;
+            background: var(--rust);
+            color: #f1d5c5;
+            font-size: 12px;
+        }
+
+        #phonemeControlsList {
+            overflow-x: auto;
+        }
+
+        .phoneme-table {
+            width: 100%;
+            min-width: 700px;
+            margin: 0;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        .phoneme-table th,
+        .phoneme-table td {
+            border: 1px solid var(--line);
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        .phoneme-table th {
+            height: 58px;
+            padding: 10px 7px;
+            background: #191b18;
+            color: var(--legend);
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .phoneme-table td {
+            height: 84px;
+            padding: 6px 8px;
+            background: #111310;
+        }
+
+        .phoneme-table tr:nth-child(even) td {
+            background: #141613;
+        }
+
+        .phoneme-table th:nth-child(1) {
+            width: 12%;
+        }
+
+        .phoneme-table th:nth-child(2) {
+            width: 26%;
+        }
+
+        .phoneme-table th:nth-child(3) {
+            width: 18%;
+        }
+
+        .phoneme-table th:nth-child(4) {
+            width: 24%;
+        }
+
+        .phoneme-table th:nth-child(5) {
+            width: 20%;
+        }
+
+        .phoneme-label {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 70px;
+            max-width: 100%;
+            min-height: 54px;
+            padding: 8px 10px;
+            font-size: 18px;
+        }
+
+        .phoneme-slider-container {
+            width: 120px;
+            max-width: 100%;
+            margin: 0 auto 9px;
+        }
+
+        .phoneme-table td:nth-child(2) .phoneme-slider-container {
+            width: 200px;
+        }
+
+        .phoneme-slider-container input[type="range"] {
+            appearance: none;
+            width: 100%;
+            height: 20px;
+            margin: 0;
+            background: transparent;
+            accent-color: var(--amber);
+        }
+
+        .phoneme-slider-container input[type="range"]::-webkit-slider-runnable-track {
+            height: 5px;
+            border: 1px solid #625d50;
+            border-radius: 2px;
+            background: #171815;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8);
+        }
+
+        .phoneme-slider-container input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            width: 14px;
+            height: 22px;
+            margin-top: -9px;
+            border: 1px solid #9d9278;
+            border-radius: 2px;
+            background: #625d50;
+            box-shadow: inset 0 0 0 1px #24241f, 0 2px 5px rgba(0, 0, 0, 0.75);
+        }
+
+        .phoneme-slider-container input[type="range"]::-moz-range-track {
+            height: 4px;
+            border: 1px solid #625d50;
+            border-radius: 2px;
+            background: #171815;
+        }
+
+        .phoneme-slider-container input[type="range"]::-moz-range-thumb {
+            width: 14px;
+            height: 22px;
+            border: 1px solid #9d9278;
+            border-radius: 2px;
+            background: #625d50;
+        }
+
+        .phoneme-slider-container > svg,
+        .phoneme-slider-container > canvas {
+            max-width: 100%;
+        }
+
+        .phoneme-display {
+            color: var(--amber);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .inflection-button-group {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .inflection-button {
+            min-width: 28px;
+            min-height: 30px;
+            padding: 4px 7px;
+            border: 1px solid var(--line);
+            border-radius: 2px;
+            background: #1d1f1b;
+            color: var(--legend);
+            box-shadow: inset 0 0 0 1px #0a0b09, 0 2px 4px rgba(0, 0, 0, 0.5);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .inflection-button:hover {
+            border-color: var(--amber-soft);
+        }
+
+        .inflection-button.active {
+            border-color: var(--amber);
+            background: #3e2c12;
+            color: var(--amber);
+            box-shadow: inset 0 0 0 1px #120e08, 0 0 8px rgba(230, 165, 47, 0.22);
+        }
+
+        .midi-dialog {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.78);
+        }
+
+        .midi-dialog-content {
+            width: min(500px, 100%);
+            padding: 24px;
+            border: 1px solid var(--line);
+            border-radius: 3px;
+            background: var(--panel-raised);
+            box-shadow: 0 12px 34px rgba(0, 0, 0, 0.7);
+            text-align: center;
+        }
+
+        .midi-dialog h3 {
+            margin: 0 0 10px;
+            color: var(--legend);
+            text-transform: uppercase;
+        }
+
+        .midi-dialog p {
+            color: var(--muted);
+        }
+
+        .device-list {
+            max-height: 220px;
+            overflow-y: auto;
+            margin: 18px 0;
+            border: 1px solid var(--line);
+            background: var(--well);
+            text-align: left;
+        }
+
+        .device-item {
+            padding: 12px;
+            border-bottom: 1px solid var(--line-soft);
+            color: var(--legend);
+        }
+
+        .device-item:last-child {
+            border-bottom: 0;
+        }
+
+        .device-item:hover {
+            background: #20221d;
+        }
+
+        .device-item.selected {
+            border-left: 4px solid var(--olive-bright);
+            background: #252b1e;
+            color: #dce8ba;
+        }
+
+        .dialog-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .dialog-btn {
+            padding: 10px 18px;
+            font-size: 13px;
+        }
+
+        .dialog-btn.primary {
+            border-color: #667447;
+            background: #27301f;
+        }
+
+        .dialog-btn.secondary {
+            background: #242520;
+        }
+
+        @media (max-width: 1080px) {
+            body {
+                padding: 8px;
+            }
+
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+
+            .phoneme-controls {
+                max-height: none;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .title-block {
+                min-height: 120px;
+                padding: 16px;
+            }
+
+            .chip-mark {
+                width: 112px;
+                flex-basis: 112px;
+                margin-right: 18px;
+            }
+
+            .chip-mark img {
+                height: 88px;
+            }
+
+            .title-block h1 {
+                font-size: 31px;
+            }
+
+            .title-meta {
+                display: block;
+                margin-top: 9px;
+            }
+
+            .source-link {
+                display: inline-block;
+                margin-top: 6px;
+            }
+
+            .button-group {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .midi-btn {
+                min-height: 52px;
+            }
+
+            .phoneme-table {
+                min-width: 580px;
+            }
+
+            .phoneme-table th {
+                padding: 8px 4px;
+                font-size: 11px;
+            }
+
+            .phoneme-table td {
+                padding: 6px 5px;
+            }
+
+            .description-row {
+                align-items: flex-start;
+                flex-direction: column;
+            }
         }
     </style>
 </head>
 
 <body>
-    <div class="main-container">
-        <div class="container">
-            <div class="title-block">
-                <table style="width: 100%; border-collapse: collapse;">
-                    <tr>
-                        <td style="vertical-align: middle; padding-right: 20px; width: 80px;">
-                            <img src="chip.png" alt="Chip" style="width: 100%; height: auto;">
-                        </td>
-                        <td style="vertical-align: middle;">
-                            <h1 style="margin: 0;">Robotrax IPA Translator</h1>
-                        </td>
-                    </tr>
-                </table>
-                <p class="app-version">Version 1.0</p>
-                <a class="source-link" href="https://github.com/deladriere/Robotrax_translator" target="_blank"
-                    rel="noopener noreferrer">Source code</a>
+    <div class="instrument-shell">
+        <header class="title-block">
+            <div class="chip-mark">
+                <img src="chip.png" alt="Votrax SC-01A speech synthesizer chip">
             </div>
+            <div class="title-copy">
+                <h1>Robotrax IPA Translator</h1>
+                <div class="title-meta">
+                    <p class="app-version">Version 1.0</p>
+                    <a class="source-link" href="https://github.com/deladriere/Robotrax_translator" target="_blank"
+                        rel="noopener noreferrer">Source code</a>
+                </div>
+            </div>
+        </header>
 
+        <main class="main-container">
+            <section class="container" aria-label="Text and MIDI workspace">
             <details class="info">
                 <summary>How it works</summary>
                 <div class="info-body">
@@ -601,50 +949,53 @@
             </div>
 
             <div class="midi-section">
-                <h3>🎵 MIDI Controls</h3>
+                <h3>MIDI Controls</h3>
                 <p>Send MIDI notes to your Robotrax synthesizer, or download a <code>.mid</code> file for your DAW.</p>
 
-                <div id="midiConnectionStatus" class="status" style="display: none; margin-bottom: 15px;"></div>
+                <div id="midiConnectionStatus" class="status connection-status" style="display: none;"></div>
 
                 <div class="button-group">
                     <button id="connectMidiBtn" class="midi-btn" onclick="showMIDIDialog()">
-                        🔌 Connect MIDI Device
+                        Connect MIDI
+                    </button>
+                    <button type="button" id="disconnectMidiBtn" class="midi-btn disconnect-btn" onclick="disconnectMIDI()" disabled>
+                        Disconnect
                     </button>
                     <button id="sendMidiBtn" class="midi-btn" onclick="sendMIDINotes()" disabled>
-                        🎹 Send MIDI Notes
+                        Send MIDI
                     </button>
                     <button type="button" id="downloadMidiBtn" class="midi-btn download-btn" onclick="downloadMIDI()">
-                        💾 Download MIDI
+                        Download MIDI
                     </button>
                 </div>
 
                 <div id="midiStatus" class="status" style="display: none;"></div>
             </div>
-        </div>
+            </section>
 
-        <div class="phoneme-controls">
-            <h3>🎛️ Phoneme Controls</h3>
-            <div class="duration-mode-row">
-                <label class="duration-mode-toggle" for="emulatorDurationModeToggle">
-                    <input type="checkbox" id="emulatorDurationModeToggle">
-                    <span>Robotrax emulator: allow short durations</span>
-                </label>
-                <span id="durationModeStatus" class="duration-mode-status"></span>
-            </div>
-            <div class="description-row">
-                <p>Adjust controls, then press <strong>Send MIDI Notes</strong> (or press <kbd>Space</kbd>)</p>
-                <button class="reset-button" onclick="resetAllSliders()">🔄 Reset All</button>
-            </div>
-            <div id="phonemeControlsList">
-                <!-- Phoneme controls will be generated here -->
-            </div>
-        </div>
+            <section class="phoneme-controls" aria-label="Phoneme controls">
+                <div class="control-heading">
+                    <h3>Phoneme Controls</h3>
+                </div>
+                <div class="duration-mode-row">
+                    <label class="duration-mode-toggle" for="emulatorDurationModeToggle">
+                        <input type="checkbox" id="emulatorDurationModeToggle">
+                        <span>Robotrax emulator: allow short durations</span>
+                    </label>
+                    <span id="durationModeStatus" class="duration-mode-status"></span>
+                    <button class="reset-button" onclick="resetAllSliders()">Reset All</button>
+                </div>
+                <div id="phonemeControlsList">
+                    <!-- Phoneme controls will be generated here -->
+                </div>
+            </section>
+        </main>
     </div>
 
     <!-- MIDI Device Selection Dialog -->
     <div id="midiDialog" class="midi-dialog">
         <div class="midi-dialog-content">
-            <h3>🎹 Select MIDI Device</h3>
+            <h3>Select MIDI Device</h3>
             <p>Choose a MIDI output device to connect to your Robotrax synthesizer:</p>
 
             <div id="deviceList" class="device-list">
@@ -661,6 +1012,7 @@
     <script>
         // Votrax SC-01 phoneme to MIDI note mapping
         const MIDI_NOTE_OFFSET = 36; // Base MIDI note for EH3
+        const DEFAULT_MIDI_VELOCITY = 100; // Familiar Ableton/DAW note default
         const phonemeToMIDI = {
             'EH3': 0,
             'EH2': 1,
@@ -872,6 +1224,7 @@
         let midiAccess = null;
         let selectedOutput = null;
         let availableOutputs = [];
+        let midiSendSession = 0;
         let phonemeSliders = [];
         let phonemeDurations = []; // Array by position instead of object by phoneme
         let phonemeVelocities = []; // Array by position instead of object by phoneme
@@ -898,10 +1251,14 @@
             }
         }
 
+        function getDefaultDuration(phoneme) {
+            return SC01_PHONEME_DURATIONS_MS[phoneme];
+        }
+
         function getMinimumDuration(phoneme) {
             return emulatorDurationMode
                 ? EMULATOR_MIN_DURATION_MS
-                : SC01_PHONEME_DURATIONS_MS[phoneme];
+                : getDefaultDuration(phoneme);
         }
 
         function updateDurationModeUI() {
@@ -1033,7 +1390,7 @@
             const headerRow = document.createElement('tr');
             headerRow.innerHTML = `
                 <th>Phoneme</th>
-                <th>Duration (ms)</th>
+                <th>Duration / spacing (ms)</th>
                 <th>Velocity</th>
                 <th>Inflection (CC1)</th>
                 <th>Pitch (CC2)</th>
@@ -1046,8 +1403,8 @@
                 const minimumDuration = getMinimumDuration(phoneme);
                 const initialDuration = Number.isFinite(previousDurations[index])
                     ? Math.max(minimumDuration, previousDurations[index])
-                    : minimumDuration;
-                const initialVelocity = Number.isFinite(previousVelocities[index]) ? previousVelocities[index] : 100;
+                    : getDefaultDuration(phoneme);
+                const initialVelocity = Number.isFinite(previousVelocities[index]) ? previousVelocities[index] : DEFAULT_MIDI_VELOCITY;
                 const initialInflection = Number.isFinite(previousInflections[index]) ? previousInflections[index] : 0;
                 const initialPitch = Number.isFinite(previousPitches[index]) ? previousPitches[index] : 64;
                 const inflectionValues = [0, 42, 85, 127];
@@ -1202,7 +1559,7 @@
                         throw new Error('NexusUI not loaded');
                     }
                 } catch (error) {
-                    console.error('Error creating sliders:', error);
+                    console.warn('Using native controls because NexusUI is unavailable:', error);
                     // Fallback: create simple HTML range inputs
 
                     // Duration slider
@@ -1227,58 +1584,30 @@
 
                     // Inflection radio button fallback (CC1) - 4 buttons mapped to 0, 42, 85, 127
                     const inflectionButtonGroup = document.createElement('div');
-                    inflectionButtonGroup.style.display = 'flex';
-                    inflectionButtonGroup.style.gap = '4px';
-                    inflectionButtonGroup.style.justifyContent = 'center';
-                    
+                    inflectionButtonGroup.className = 'inflection-button-group';
+
                     const ccValues = inflectionValues;
-                    let activeInflectionButton = initialInflectionIndex;
-                    
+
                     ccValues.forEach((ccValue, btnIndex) => {
                         const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'inflection-button';
+                        btn.classList.toggle('active', btnIndex === initialInflectionIndex);
+                        btn.setAttribute('aria-pressed', btnIndex === initialInflectionIndex ? 'true' : 'false');
                         btn.textContent = btnIndex;
                         btn.dataset.index = btnIndex;
-                        btn.style.padding = '4px 8px';
-                        btn.style.minWidth = '24px';
-                        btn.style.borderRadius = '4px';
-                        btn.style.border = '2px solid #ccc';
-                        btn.style.background = btnIndex === initialInflectionIndex ? '#667eea' : '#f0f0f0';
-                        btn.style.color = btnIndex === initialInflectionIndex ? '#fff' : '#333';
-                        btn.style.cursor = 'pointer';
-                        btn.style.fontSize = '12px';
-                        btn.style.fontWeight = 'bold';
-                        btn.style.transition = 'all 0.2s';
-                        
+
                         btn.addEventListener('click', () => {
                             // Update button styles
                             inflectionButtonGroup.querySelectorAll('button').forEach((b) => {
-                                if (parseInt(b.dataset.index) === btnIndex) {
-                                    b.style.background = '#667eea';
-                                    b.style.color = '#fff';
-                                    b.style.borderColor = '#667eea';
-                                } else {
-                                    b.style.background = '#f0f0f0';
-                                    b.style.color = '#333';
-                                    b.style.borderColor = '#ccc';
-                                }
+                                const isActive = parseInt(b.dataset.index) === btnIndex;
+                                b.classList.toggle('active', isActive);
+                                b.setAttribute('aria-pressed', isActive ? 'true' : 'false');
                             });
-                            activeInflectionButton = btnIndex;
                             inflectionDisplay.textContent = ccValues[btnIndex];
                             phonemeInflections[index] = ccValues[btnIndex];
                         });
-                        
-                        btn.addEventListener('mouseover', () => {
-                            if (parseInt(btn.dataset.index) !== activeInflectionButton) {
-                                btn.style.background = '#e0e0e0';
-                            }
-                        });
-                        
-                        btn.addEventListener('mouseout', () => {
-                            if (parseInt(btn.dataset.index) !== activeInflectionButton) {
-                                btn.style.background = '#f0f0f0';
-                            }
-                        });
-                        
+
                         inflectionButtonGroup.appendChild(btn);
                     });
                     
@@ -1329,8 +1658,8 @@
         function resetAllSliders() {
             // Reset stored values to defaults by position
             currentPhonemes.forEach((phoneme, index) => {
-                phonemeDurations[index] = getMinimumDuration(phoneme);
-                phonemeVelocities[index] = 100;
+                phonemeDurations[index] = getDefaultDuration(phoneme);
+                phonemeVelocities[index] = DEFAULT_MIDI_VELOCITY;
                 phonemeInflections[index] = 0;
                 phonemePitches[index] = 64;
             });
@@ -1358,18 +1687,30 @@
             sendBtn.disabled = true;
             showStatus('Sending MIDI notes...', 'success');
 
+            const output = selectedOutput;
+            const sendSession = ++midiSendSession;
             let noteIndex = 0;
 
+            function canContinueSending() {
+                return selectedOutput === output && midiSendSession === sendSession;
+            }
+
             function sendNextNote() {
+                if (!canContinueSending()) {
+                    return;
+                }
+
                 if (noteIndex >= currentPhonemes.length) {
                     // Send STOP phoneme after last note
                     const stopMidiNote = phonemeToMIDI['STOP'] + MIDI_NOTE_OFFSET;
-                    selectedOutput.send([0xB0, 2, 64]); // Default pitch
+                    output.send([0xB0, 2, 64]); // Default pitch
                     setTimeout(() => {
-                        selectedOutput.send([0x90, stopMidiNote, 100]); // Send STOP note
+                        if (!canContinueSending()) return;
+                        output.send([0x90, stopMidiNote, DEFAULT_MIDI_VELOCITY]); // Send STOP note
                     }, 10);
                     setTimeout(() => {
-                        selectedOutput.send([0x80, stopMidiNote, 0]); // Note off
+                        if (!canContinueSending()) return;
+                        output.send([0x80, stopMidiNote, 0]); // Note off
                         showStatus(`Sent ${currentPhonemes.length} MIDI notes successfully!`, 'success');
                         sendBtn.disabled = false;
                     }, 110);
@@ -1382,23 +1723,25 @@
                 if (phonemeToMIDI[phoneme] !== undefined) {
                     // Get custom duration, velocity, inflection, and pitch for this phoneme position
                     const duration = phonemeDurations[noteIndex] || 100;
-                    const velocity = phonemeVelocities[noteIndex] || 100;
+                    const velocity = phonemeVelocities[noteIndex] || DEFAULT_MIDI_VELOCITY;
                     const inflection = phonemeInflections[noteIndex] !== undefined ? phonemeInflections[noteIndex] : 0;
                     const pitch = phonemePitches[noteIndex] || 64;
 
                     // Send CC1 (Inflection) and CC2 (Pitch) before the note
-                    selectedOutput.send([0xB0, 1, inflection]); // Channel 1, CC1, inflection value
-                    selectedOutput.send([0xB0, 2, pitch]); // Channel 1, CC2, pitch value
+                    output.send([0xB0, 1, inflection]); // Channel 1, CC1, inflection value
+                    output.send([0xB0, 2, pitch]); // Channel 1, CC2, pitch value
 
                     // Small delay to ensure CC2 is processed before the note
                     setTimeout(() => {
+                        if (!canContinueSending()) return;
                         // Send Note On
-                        selectedOutput.send([0x90, midiNote, velocity]); // Channel 1, note, custom velocity
+                        output.send([0x90, midiNote, velocity]); // Channel 1, note, custom velocity
                     }, 10); // 10ms delay
 
                     // Send Note Off after custom duration (accounting for the 10ms delay)
                     setTimeout(() => {
-                        selectedOutput.send([0x80, midiNote, 0]); // Channel 1, note, velocity 0
+                        if (!canContinueSending()) return;
+                        output.send([0x80, midiNote, 0]); // Channel 1, note, velocity 0
                         noteIndex++;
                         setTimeout(sendNextNote, 0); // No gap - immediate next note
                     }, duration + 10); // Add 10ms to account for the CC2 delay
@@ -1422,6 +1765,10 @@
             const ticksPerQuarterNote = 480;
             const bpm = 120;
             const microsecondsPerQuarterNote = Math.round(60000000 / bpm);
+            const millisecondsToTicks = (milliseconds) => Math.max(
+                1,
+                Math.round((milliseconds * 1000 * ticksPerQuarterNote) / microsecondsPerQuarterNote)
+            );
 
             const midiData = [];
 
@@ -1452,13 +1799,11 @@
                 }
 
                 const duration = phonemeDurations[index] || 100;
-                const velocity = phonemeVelocities[index] || 100;
+                const velocity = phonemeVelocities[index] || DEFAULT_MIDI_VELOCITY;
                 const inflection = phonemeInflections[index] !== undefined ? phonemeInflections[index] : 0;
                 const pitch = phonemePitches[index] || 64;
 
-                const durationTicks = Math.round(
-                    (duration * 60 * ticksPerQuarterNote) / (bpm * 1000)
-                );
+                const durationTicks = millisecondsToTicks(duration);
 
                 trackEvents.push(...encodeVariableLength(lastTick));
                 trackEvents.push(0xB0, 0x01, inflection); // CC1 (Inflection)
@@ -1478,8 +1823,8 @@
             trackEvents.push(0x00);
             trackEvents.push(0xB0, 0x02, 64); // Default pitch (CC2)
             trackEvents.push(0x00);
-            trackEvents.push(0x90, stopMidiNote, 100);
-            trackEvents.push(...encodeVariableLength(100)); // 100ms duration for STOP
+            trackEvents.push(0x90, stopMidiNote, DEFAULT_MIDI_VELOCITY);
+            trackEvents.push(...encodeVariableLength(millisecondsToTicks(100))); // 100 ms
             trackEvents.push(0x80, stopMidiNote, 0x00);
 
             trackEvents.push(0x00);
@@ -1584,8 +1929,9 @@
             selectedOutput = availableOutputs[selectedIndex];
 
             // Update UI
-            document.getElementById('connectMidiBtn').textContent = '✅ Connected';
+            document.getElementById('connectMidiBtn').textContent = 'Connected';
             document.getElementById('connectMidiBtn').disabled = true;
+            document.getElementById('disconnectMidiBtn').disabled = false;
             document.getElementById('sendMidiBtn').disabled = false;
 
             // Show connection status
@@ -1595,6 +1941,36 @@
             connectionStatus.style.display = 'block';
 
             closeMIDIDialog();
+        }
+
+        async function disconnectMIDI() {
+            const output = selectedOutput;
+            midiSendSession++;
+            selectedOutput = null;
+
+            document.getElementById('connectMidiBtn').textContent = 'Connect MIDI';
+            document.getElementById('connectMidiBtn').disabled = false;
+            document.getElementById('disconnectMidiBtn').disabled = true;
+            document.getElementById('sendMidiBtn').disabled = true;
+
+            const connectionStatus = document.getElementById('midiConnectionStatus');
+            connectionStatus.textContent = '';
+            connectionStatus.style.display = 'none';
+
+            if (output) {
+                try {
+                    if (typeof output.clear === 'function') {
+                        output.clear();
+                    }
+                    if (typeof output.close === 'function') {
+                        await output.close();
+                    }
+                } catch (error) {
+                    console.warn('MIDI output could not be closed cleanly:', error);
+                }
+            }
+
+            showStatus('MIDI device disconnected.', 'success');
         }
 
         function closeMIDIDialog() {
@@ -1698,6 +2074,12 @@
 
         // Convert on page load
         window.onload = function () {
+            if (typeof Nexus !== 'undefined') {
+                Nexus.colors.accent = '#e6a52f';
+                Nexus.colors.fill = '#0d0f0d';
+                Nexus.colors.light = '#4e4a3f';
+            }
+
             const durationModeToggle = document.getElementById('emulatorDurationModeToggle');
             durationModeToggle.addEventListener('change', handleDurationModeChange);
             updateDurationModeUI();
