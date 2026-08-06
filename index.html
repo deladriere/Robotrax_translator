@@ -804,6 +804,53 @@
             background: #242520;
         }
 
+        .ai-prompt-content {
+            width: min(920px, 100%);
+            max-height: calc(100vh - 40px);
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+        }
+
+        .ai-prompt-content h3 {
+            margin-bottom: 4px;
+        }
+
+        .ai-prompt-content > p {
+            margin: 0 0 14px;
+        }
+
+        .ai-prompt-text {
+            width: 100%;
+            height: min(62vh, 620px);
+            min-height: 260px;
+            padding: 15px;
+            resize: vertical;
+            border: 1px solid var(--line);
+            border-radius: 2px;
+            outline: none;
+            background: var(--well);
+            color: var(--legend);
+            font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        }
+
+        .ai-prompt-text:focus {
+            border-color: var(--amber-soft);
+            box-shadow: 0 0 0 2px rgba(230, 165, 47, .12);
+        }
+
+        .ai-prompt-copy-status {
+            min-height: 20px;
+            margin: 8px 0 4px;
+            color: var(--olive-bright);
+            font-size: 12px;
+            text-align: center;
+        }
+
+        body.modal-open {
+            overflow: hidden;
+        }
+
         @media (max-width: 1080px) {
             body {
                 padding: 8px;
@@ -874,27 +921,466 @@
                 flex-direction: column;
             }
         }
+        /* Shared Phoneme Studio chrome */
+        body {
+            padding: 0;
+            background: var(--page);
+            color: var(--legend);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        }
+
+        .studio-shell {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 260px minmax(0, 1fr);
+            background: var(--page);
+        }
+
+        .midi-rail {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            border-right: 1px solid var(--line);
+            background: var(--panel);
+            box-shadow: inset -3px 0 0 #050605;
+        }
+
+        .rail-title {
+            display: flex;
+            align-items: center;
+            min-height: 86px;
+            padding: 20px 22px;
+            border-bottom: 1px solid var(--line);
+            color: var(--legend);
+            font-family: "DIN Condensed", "Avenir Next Condensed", "Arial Narrow", sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+
+        .rail-title::before {
+            width: 4px;
+            height: 26px;
+            margin-right: 12px;
+            background: var(--amber);
+            box-shadow: 0 0 0 1px #5b3a0e;
+            content: "";
+        }
+
+        .rail-copy {
+            margin: 0;
+            padding: 20px 20px 15px;
+            color: var(--muted);
+            font: 14px/1.55 "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+        }
+
+        .rail-actions {
+            display: grid;
+            gap: 8px;
+            padding: 0 20px 20px;
+        }
+
+        .midi-rail .midi-btn {
+            width: 100%;
+            min-height: 48px;
+            padding: 9px 10px;
+            border: 1px solid #667447;
+            border-radius: 2px;
+            background: #27301f;
+            color: var(--legend);
+            box-shadow: inset 0 0 0 1px #0a0b09, 0 3px 5px rgba(0, 0, 0, .45);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: .035em;
+        }
+
+        .midi-rail .midi-btn:hover:not(:disabled) {
+            border-color: var(--amber-soft);
+            background: #353326;
+            color: #f1d69d;
+        }
+
+        .midi-rail .send-btn {
+            border-color: #9a7132;
+            background: #332712;
+            color: #f2cd7b;
+        }
+
+        .midi-rail .download-btn {
+            border-color: #667447;
+            background: #27301f;
+            color: #d8ceb8;
+        }
+
+        .midi-rail .load-btn {
+            border-color: #52606a;
+            background: var(--steel);
+            color: var(--legend);
+        }
+
+        .midi-rail .disconnect-btn {
+            border-color: #70443b;
+            background: #2b1e1a;
+            color: #e8a497;
+        }
+
+        .midi-rail .midi-btn:disabled {
+            border-color: #3a3933;
+            background: #191a18;
+            color: #625e54;
+            box-shadow: none;
+            cursor: not-allowed;
+            opacity: 1;
+        }
+
+        .midi-rail .status {
+            margin: 16px 20px 0;
+        }
+
+        .midi-rail #midiStatus {
+            margin-top: 0;
+        }
+
+        .rail-footer {
+            margin-top: auto;
+            padding: 16px 20px;
+            border-top: 1px solid var(--line-soft);
+            background: var(--well);
+            color: var(--muted);
+            font-size: 11px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+
+        .rail-footer span {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            margin: 0 8px 1px 0;
+            border: 1px solid #77705f;
+            border-radius: 50%;
+            background: #3b3c34;
+        }
+
+        .studio-main {
+            min-width: 0;
+            width: 100%;
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 0 36px 48px;
+        }
+
+        .studio-header {
+            min-height: 104px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .studio-header .chip-mark {
+            width: 56px;
+            height: 56px;
+            flex: 0 0 56px;
+            margin: 0;
+            padding: 5px;
+            border: 1px solid var(--line);
+            border-radius: 2px;
+            background: var(--well);
+            box-shadow: inset 0 0 0 1px #050605, 0 3px 6px rgba(0, 0, 0, .45);
+        }
+
+        .studio-header .chip-mark img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            filter: saturate(.72) contrast(1.08) brightness(.88);
+        }
+
+        .studio-header h1 {
+            margin: 0;
+            color: var(--amber);
+            font-family: "DIN Condensed", "Avenir Next Condensed", "Arial Narrow", sans-serif;
+            font-size: clamp(27px, 3vw, 38px);
+            line-height: 1;
+            letter-spacing: .01em;
+        }
+
+        .studio-header h1 span {
+            color: var(--legend);
+            font-weight: 500;
+        }
+
+        .studio-header p {
+            margin: 8px 0 0;
+            color: var(--muted);
+            font: 12px "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+        }
+
+        .header-actions {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .studio-header .source-link,
+        .studio-header .ai-prompt-btn {
+            padding: 8px 10px;
+            border: 1px solid var(--line);
+            border-radius: 2px;
+            background: var(--panel-raised);
+            color: var(--amber-soft);
+            font: 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            letter-spacing: .06em;
+        }
+
+        .studio-header .source-link:hover,
+        .studio-header .ai-prompt-btn:hover {
+            border-color: var(--amber-soft);
+            background: #2b271d;
+            color: var(--amber);
+            text-decoration: none;
+        }
+
+        .studio-header .ai-prompt-btn {
+            color: var(--legend);
+            white-space: nowrap;
+        }
+
+        .mode-tabs {
+            display: flex;
+            gap: 8px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .mode-tab {
+            min-height: 44px;
+            padding: 10px 18px;
+            border: 1px solid var(--line);
+            border-radius: 2px;
+            background: var(--panel-raised);
+            color: var(--muted);
+            box-shadow: inset 0 0 0 1px #0a0b09;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+        }
+
+        .mode-tab:hover {
+            border-color: #6a654f;
+            color: var(--legend);
+        }
+
+        .mode-tab.active {
+            border-color: var(--amber-soft);
+            background: #332712;
+            color: var(--amber);
+            box-shadow: inset 0 -3px 0 #9d6e1d, inset 0 0 0 1px #0a0b09;
+        }
+
+        .mode-panel {
+            padding: 24px 0 12px;
+        }
+        .studio-main .container, .studio-main .title-block { background: none; border: 0; border-radius: 0; box-shadow: none; }
+        .textMode .info { margin-top: 0; }
+        .input-group { margin-top: 24px; }
+        .input-group label, .score-label { color: #9bbf91; font-size: 12px; font-weight: 700; letter-spacing: .09em; }
+        .input-group input { margin-top: 9px; background: #0d110d; border-color: #405c3b; color: #e9f3df; }
+        .output-section { grid-template-columns: 1fr 1fr; }
+        .output-box { background: #0d110d; border-color: #354a32; }
+        .robotrax-actions { display: flex; justify-content: flex-end; margin-top: 14px; padding-top: 12px; border-top: 1px solid #293927; }
+        .score-transfer-btn { min-height: 38px; padding: 8px 13px; border: 1px solid #9a7132; border-radius: 2px; background: #332712; color: #f2cd7b; box-shadow: inset 0 0 0 1px #0a0b09; font: 700 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .035em; text-transform: uppercase; }
+        .score-transfer-btn:hover:not(:disabled) { border-color: var(--amber); background: #443216; color: #ffe1a0; }
+        .score-transfer-btn:disabled { border-color: #3a3933; background: #191a18; color: #625e54; box-shadow: none; cursor: not-allowed; }
+        .phoneme-controls { margin-top: 20px; background: #0d110d; border-color: #354a32; box-shadow: none; }
+        .score-mode { padding-top: 12px; }
+        .editor-heading, .score-input-block, .syntax-help, .score-output-block, .audition-chart { border: 1px solid var(--line); border-radius: 0; background: var(--panel-raised); }
+        .editor-heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 68px; margin: 0 0 12px; padding: 12px 18px; }
+        .editor-heading h2 { margin: 0; color: var(--legend); font-family: "DIN Condensed", "Avenir Next Condensed", "Arial Narrow", sans-serif; font-size: 25px; letter-spacing: .035em; text-transform: uppercase; }
+        .editor-heading p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+        #scoreTokenCount, #scoreDuration { color: var(--amber-soft); font-size: 12px; white-space: nowrap; }
+        .score-input-block { margin-bottom: 12px; padding: 18px 16px 14px; }
+        .score-label { color: var(--legend); font-size: 14px; letter-spacing: 0; }
+        #scoreInput { display: block; width: 100%; min-height: 150px; margin: 0; padding: 15px 14px; resize: vertical; border: 1px solid #5a5548; border-radius: 2px; background: var(--well); color: var(--amber); font: 19px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; caret-color: var(--amber); box-shadow: none; }
+        #scoreInput:focus { outline: 2px solid var(--focus); outline-offset: 3px; }
+        .score-status { min-height: 18px; margin: 10px 0 0; color: #c7d99a; font-size: 12px; }
+        .score-status.error { color: #e8a497; }
+        .syntax-help { margin-bottom: 12px; color: var(--legend); }
+        .syntax-help summary { min-height: 54px; padding: 16px 18px; color: var(--legend); font-size: 16px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+        .syntax-help summary::marker { color: var(--amber); }
+        .syntax-help[open] summary { border-bottom: 1px solid var(--line); }
+        .syntax-grid { display: grid; grid-template-columns: 150px 1fr; padding: 12px 18px 16px; color: #bdb49f; font-size: 14px; line-height: 1.8; }
+        .syntax-grid code { color: var(--amber); font: 13px/1.8 ui-monospace, monospace; }
+        .score-output-block { margin-bottom: 12px; padding: 0 14px 14px; }
+        .sequence-heading { display: flex; justify-content: space-between; min-height: 52px; margin: 0; padding: 17px 2px 10px; color: var(--legend); font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .035em; }
+        .score-preview { display: flex; flex-wrap: wrap; gap: 8px; min-height: 86px; padding: 14px; border: 1px solid var(--line); border-radius: 0; background: var(--well); }
+        .score-event { min-width: 82px; padding: 10px 11px 8px; border: 1px solid #52606a; border-radius: 2px; background: var(--steel); color: var(--legend); box-shadow: inset 0 0 0 1px #101719, 0 2px 4px rgba(0,0,0,.45); text-align: center; }
+        .score-event.vowel { border-color: #a64e3d; background: var(--rust); color: #f0d6ad; }
+        .score-event.pause { border-color: #6a654f; background: #26291f; color: var(--amber); }.score-event strong { display: block; font-size: 16px; }.score-event small { display: block; margin-top: 6px; color: #bdb49f; font: 10px ui-monospace, monospace; }
+        .score-empty { align-self: center; color: var(--muted); font-size: 13px; }
+        .audition-chart { margin: 0; padding: 12px; }
+        .audition-heading { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 10px; }
+        .audition-heading h3 { margin: 0; color: var(--legend); font-family: "DIN Condensed", "Avenir Next Condensed", "Arial Narrow", sans-serif; font-size: 21px; letter-spacing: .035em; text-transform: uppercase; }
+        .audition-heading p { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+        .audition-heading > span { color: var(--amber-soft); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; white-space: nowrap; }
+        .audition-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+        .audition-tile { min-height: 68px; padding: 8px 6px; border: 1px solid #52606a; border-radius: 2px; background: var(--steel); color: var(--legend); box-shadow: inset 0 0 0 1px #101719, 0 2px 4px rgba(0,0,0,.45); text-align: center; touch-action: none; }
+        .audition-tile.vowel { border-color: #a64e3d; background: var(--rust); color: #f0d6ad; }
+        .audition-tile:hover, .audition-tile:focus-visible { border-color: var(--amber-soft); background: #353326; color: #f1d69d; outline: none; }
+        .audition-tile.is-auditioning { border-color: var(--amber); background: #3e2c12; color: var(--amber); transform: translateY(1px); }
+        .audition-tile.no-sound { border-color: #6a654f; border-style: dashed; background: #26291f; color: var(--muted); }
+        .audition-tile:disabled { opacity: .48; cursor: not-allowed; }
+        .audition-token { display: block; font-size: 17px; font-weight: 800; line-height: 1.1; }
+        .audition-example { display: block; margin-top: 6px; color: #c2b9a4; font-size: 13px; line-height: 1.1; }
+        .audition-sound { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+        .audition-tile.no-sound .audition-example { color: #827b6d; }
+        @media (max-width: 760px) {
+            .studio-shell {
+                grid-template-columns: 1fr;
+            }
+
+            .midi-rail {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                border-right: 0;
+                border-bottom: 1px solid var(--line);
+                box-shadow: inset 0 -3px 0 #050605;
+            }
+
+            .rail-title,
+            .rail-copy,
+            .rail-footer,
+            .midi-rail .status {
+                grid-column: 1 / -1;
+            }
+
+            .rail-title {
+                min-height: 68px;
+                padding: 16px 20px;
+            }
+
+            .rail-copy {
+                padding: 16px 20px 13px;
+            }
+
+            .rail-actions {
+                grid-column: 1 / -1;
+                grid-template-columns: 1fr 1fr;
+                padding: 0 20px 20px;
+            }
+
+            .rail-actions .send-btn {
+                grid-column: 1 / -1;
+            }
+
+            .midi-rail .status {
+                margin-inline: 20px;
+            }
+
+            .studio-main {
+                padding: 0 20px 30px;
+            }
+
+            .studio-header {
+                min-height: 92px;
+            }
+
+            .studio-header .source-link {
+                display: none;
+            }
+
+            .studio-header .ai-prompt-btn {
+                padding: 8px;
+                font-size: 10px;
+            }
+
+            .ai-prompt-dialog {
+                padding: 10px;
+            }
+
+            .ai-prompt-content {
+                max-height: calc(100vh - 20px);
+                padding: 16px;
+            }
+
+            .ai-prompt-text {
+                height: 58vh;
+                min-height: 220px;
+            }
+
+            .mode-tabs {
+                gap: 6px;
+                padding-block: 10px;
+            }
+
+            .mode-tab {
+                flex: 1 1 0;
+                padding-inline: 10px;
+                font-size: 11px;
+            }
+
+            .output-section {
+                grid-template-columns: 1fr;
+            }
+
+            .syntax-grid {
+                grid-template-columns: 112px 1fr;
+            }
+
+            .editor-heading,
+            .audition-heading {
+                align-items: start;
+                flex-direction: column;
+            }
+
+            .audition-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
     </style>
 </head>
 
 <body>
-    <div class="instrument-shell">
-        <header class="title-block">
-            <div class="chip-mark">
-                <img src="chip.png" alt="Votrax SC-01A speech synthesizer chip">
+    <div class="studio-shell">
+        <aside class="midi-rail" aria-label="MIDI controls">
+            <div class="rail-title">MIDI</div>
+            <div id="midiConnectionStatus" class="status connection-status" style="display: none;"></div>
+            <p class="rail-copy">Connect an output, then send the current score, load MIDI, or export a MIDI file.</p>
+            <div class="rail-actions">
+                <button id="connectMidiBtn" class="midi-btn" onclick="showMIDIDialog()">Connect MIDI</button>
+                <button type="button" id="disconnectMidiBtn" class="midi-btn disconnect-btn" onclick="disconnectMIDI()" disabled>Disconnect</button>
+                <button id="sendMidiBtn" class="midi-btn send-btn" onclick="sendMIDINotes()" disabled>Send MIDI</button>
+                <button type="button" id="loadMidiBtn" class="midi-btn load-btn" onclick="document.getElementById('midiFileInput').click()">Load MIDI</button>
+                <button type="button" id="downloadMidiBtn" class="midi-btn download-btn" onclick="downloadMIDI()">Download MIDI</button>
             </div>
-            <div class="title-copy">
-                <h1>Robotrax IPA Translator</h1>
-                <div class="title-meta">
-                    <p class="app-version">Version 1.0</p>
-                    <a class="source-link" href="https://github.com/deladriere/Robotrax_translator" target="_blank"
-                        rel="noopener noreferrer">Source code</a>
-                </div>
-            </div>
-        </header>
+            <input id="midiFileInput" type="file" accept=".mid,.midi,audio/midi,audio/x-midi" hidden onchange="loadMIDIFile(event)">
+            <div id="midiStatus" class="status" style="display: none;"></div>
+            <div class="rail-footer"><span></span>SC-01 output</div>
+        </aside>
 
-        <main class="main-container">
-            <section class="container" aria-label="Text and MIDI workspace">
+        <section class="studio-main">
+            <header class="studio-header">
+                <div class="chip-mark"><img src="chip.png" alt="Votrax SC-01A speech synthesizer chip"></div>
+                <div><h1>Robotrax <span>Phoneme Studio</span></h1><p>SC-01 voice sequencer</p></div>
+                <div class="header-actions">
+                    <button id="aiPromptBtn" class="ai-prompt-btn" type="button" onclick="openAIPromptDialog()">AI Prompt</button>
+                    <a class="source-link" href="https://github.com/deladriere/Robotrax_translator" target="_blank" rel="noopener noreferrer">Source</a>
+                </div>
+            </header>
+
+            <nav class="mode-tabs" aria-label="Editor mode">
+                <button id="textModeTab" class="mode-tab active" type="button" onclick="setEditorMode('text')">Text → Phonemes</button>
+                <button id="scoreModeTab" class="mode-tab" type="button" onclick="setEditorMode('score')">Direct Score</button>
+            </nav>
+
+            <section id="textMode" class="mode-panel" aria-label="Text to phonemes">
             <details class="info">
                 <summary>How it works</summary>
                 <div class="info-body">
@@ -920,8 +1406,8 @@
                             over Web MIDI (Chrome/Edge). With the text field <em>not</em> focused, <kbd>Space</kbd>
                             sends
                             the sequence.</li>
-                        <li><strong>Download MIDI</strong> saves <code>Robotrax.mid</code> for your DAW—no MIDI hardware
-                            required.</li>
+                        <li><strong>Download MIDI</strong> saves <code>Robotrax.mid</code> for import into your DAW.
+                            Route the MIDI track to Robotrax_emu to hear it.</li>
                     </ul>
                 </div>
             </details>
@@ -945,35 +1431,36 @@
                         <span class="phoneme">L</span>
                         <span class="phoneme">O</span>
                     </div>
+                    <div class="robotrax-actions">
+                        <button id="openDirectScoreBtn" class="score-transfer-btn" type="button" onclick="openTextPhonemesInDirectScore()" title="Replace Direct Score with these phonemes and their prosody">Use in Direct Score →</button>
+                    </div>
                 </div>
             </div>
 
-            <div class="midi-section">
-                <h3>MIDI Controls</h3>
-                <p>Send MIDI notes to your Robotrax synthesizer, or download a <code>.mid</code> file for your DAW.</p>
-
-                <div id="midiConnectionStatus" class="status connection-status" style="display: none;"></div>
-
-                <div class="button-group">
-                    <button id="connectMidiBtn" class="midi-btn" onclick="showMIDIDialog()">
-                        Connect MIDI
-                    </button>
-                    <button type="button" id="disconnectMidiBtn" class="midi-btn disconnect-btn" onclick="disconnectMIDI()" disabled>
-                        Disconnect
-                    </button>
-                    <button id="sendMidiBtn" class="midi-btn" onclick="sendMIDINotes()" disabled>
-                        Send MIDI
-                    </button>
-                    <button type="button" id="downloadMidiBtn" class="midi-btn download-btn" onclick="downloadMIDI()">
-                        Download MIDI
-                    </button>
-                </div>
-
-                <div id="midiStatus" class="status" style="display: none;"></div>
-            </div>
             </section>
 
-            <section class="phoneme-controls" aria-label="Phoneme controls">
+            <section id="scoreMode" class="mode-panel score-mode" aria-label="Direct phoneme score" hidden>
+                <div class="editor-heading"><div><h2>Direct score</h2><p>Write SC-01 phonemes and performance markers directly.</p></div><span id="scoreTokenCount">0 events</span></div>
+                <div class="score-input-block">
+                    <label class="score-label" for="scoreInput">Phoneme score:</label>
+                    <textarea id="scoreInput" spellcheck="false" rows="6" aria-describedby="scoreStatus" placeholder="H UH2 L O , d100 v127 i2 R .">H UH2 L O , d100 v127 i2 R .</textarea>
+                    <div id="scoreStatus" class="score-status" role="status">Ready.</div>
+                </div>
+                <details class="syntax-help" open>
+                    <summary>Score syntax</summary>
+                    <div class="syntax-grid"><code>H UH2 L O</code><span>SC-01 phonemes</span><code>d100 / d</code><span>set / reset following duration (ms)</span><code>v127 / v</code><span>set / reset following velocity</span><code>i2 / i</code><span>set / reset following inflection (0 to 3)</span><code>p64 / p</code><span>set / reset following pitch (to be implemented)</span><code>, &nbsp; .</code><span>short PA0 / long PA1 pause</span></div>
+                </details>
+                <div class="score-output-block">
+                    <div class="sequence-heading"><span>Parsed sequence</span><span id="scoreDuration">0 ms</span></div>
+                    <div id="scorePreview" class="score-preview" aria-live="polite"></div>
+                </div>
+                <section class="audition-chart" aria-labelledby="auditionChartTitle">
+                    <div class="audition-heading"><div><h3 id="auditionChartTitle">Audition phonemes</h3><p>Hold to audition. Ctrl/Cmd-click inserts into the score.</p></div><span>SC-01 datasheet chart</span></div>
+                    <div id="auditionPhonemeGrid" class="audition-grid"></div>
+                </section>
+            </section>
+
+            <section id="phonemeControls" class="phoneme-controls" aria-label="Phoneme controls">
                 <div class="control-heading">
                     <h3>Phoneme Controls</h3>
                 </div>
@@ -989,7 +1476,7 @@
                     <!-- Phoneme controls will be generated here -->
                 </div>
             </section>
-        </main>
+        </section>
     </div>
 
     <!-- MIDI Device Selection Dialog -->
@@ -1009,7 +1496,193 @@
         </div>
     </div>
 
+    <!-- AI Score Prompt Dialog -->
+    <div id="aiPromptDialog" class="midi-dialog ai-prompt-dialog" role="dialog" aria-modal="true"
+        aria-labelledby="aiPromptTitle" aria-hidden="true" onclick="handleAIPromptBackdrop(event)">
+        <div class="midi-dialog-content ai-prompt-content">
+            <h3 id="aiPromptTitle">AI Score Prompt</h3>
+            <p>Copy this prompt into your preferred AI, replace the input sentence, and paste its score into Direct Score.</p>
+            <textarea id="aiPromptText" class="ai-prompt-text" readonly spellcheck="false"
+                aria-label="AI score generator prompt"></textarea>
+            <div id="aiPromptCopyStatus" class="ai-prompt-copy-status" role="status" aria-live="polite"></div>
+            <div class="dialog-buttons">
+                <button class="dialog-btn secondary" type="button" onclick="closeAIPromptDialog()">Close</button>
+                <button id="copyAIPromptBtn" class="dialog-btn primary" type="button" onclick="copyAIPrompt()">Copy Prompt</button>
+            </div>
+        </div>
+    </div>
+
     <script>
+        const AI_SCORE_PROMPT = `You are a Votrax SC-01 phoneme-score generator.
+
+TASK
+
+Translate the supplied English sentence into a phoneme score that can be pasted directly into Robotrax Phoneme Studio.
+
+Determine the pronunciation internally, but never output IPA. Use only the SC-01 phonemes and score markers listed below.
+
+OUTPUT
+
+Return exactly one line containing the completed score.
+
+Do not include explanations, headings, Markdown, quotation marks, or code fences.
+
+VALID SCORE SYNTAX
+
+PHONEMES
+Use uppercase SC-01 tokens such as:
+
+H UH2 L O
+
+DURATION
+d100 = set the time before the next phoneme to 100 ms for every following phoneme.
+d = return following phonemes to their individual datasheet timings.
+Valid duration values are 10 to 5000 ms.
+
+VELOCITY
+v127 = set the velocity of every following phoneme to 127.
+v = reset velocity to 100.
+
+INFLECTION
+i0, i1, i2, i3 = set the inflection of every following phoneme.
+i = reset inflection to neutral i0.
+
+Use:
+i0 = neutral
+i1 = mild expression
+i2 = clear expression or emphasis
+i3 = strongest expression
+
+PITCH
+p64 / p = reserved for pitch, but not implemented yet.
+Never output p or p-number markers.
+
+PAUSES
+, = short PA0 pause
+. = long PA1 pause
+
+STOP
+Never output STOP. Robotrax adds STOP automatically.
+
+PROSODY RULES
+
+1. Start with the natural pronunciation of the complete sentence.
+2. Use the closest available SC-01 phoneme when there is no exact match. Never invent a token.
+3. Use each phoneme's datasheet timing automatically unless a different rhythm or articulation is useful.
+4. Durations from 10 to 5000 ms are valid. A value shorter than the datasheet timing makes the next phoneme replace the current sound early; use this intentionally for clipped sounds or tight transitions.
+5. Lengthen stressed vowels, important syllables, final vowels, or dramatic pauses with a d-number marker.
+6. After a specially timed phoneme or group, use d to restore datasheet durations.
+7. Velocity 100 is neutral. Use 80-95 for soft speech, 100-110 for normal emphasis, 111-120 for clear emphasis, and 121-127 for strong emphasis.
+8. Use v after an emphasized section to restore neutral velocity.
+9. Apply inflection mainly to vowels and emphasized syllables, not to every phoneme.
+10. Use i after an expressive section to restore neutral inflection.
+11. Markers persist until reset, so do not repeat an unchanged marker.
+12. Use commas and periods in the input to create , and . pause tokens where natural.
+13. Do not insert a pause between every word.
+14. Keep the score readable and compact.
+
+EXAMPLE
+
+Input:
+Hello!
+
+Neutral phonemes:
+H UH2 L O
+
+Possible expressive output:
+H UH2 L d230 v115 i2 O d v i .
+
+SC-01 PHONEME TABLE
+
+The letters inside [brackets] show the sound represented in the example word. Do not include brackets or example words in the output.
+
+EH3  jack[e]t     59 ms
+EH2  [e]nlist     71 ms
+EH1  h[ea]vy      121 ms
+PA0  no sound     47 ms
+DT   bu[tt]er     47 ms
+A2   m[a]de       71 ms
+A1   m[a]de       103 ms
+ZH   a[z]ure      90 ms
+
+AH2  h[o]nest     71 ms
+I3   inhib[i]t    55 ms
+I2   [i]nhibit    80 ms
+I1   inh[i]bit    121 ms
+M    [m]at        103 ms
+N    su[n]        80 ms
+B    [b]ag        71 ms
+V    [v]an        71 ms
+
+CH   [ch]ip       71 ms
+SH   [sh]op       121 ms
+Z    [z]oo        71 ms
+AW1  l[aw]ful     146 ms
+NG   thi[ng]      121 ms
+AH1  f[a]ther     146 ms
+OO1  l[oo]king    103 ms
+OO   b[oo]k       185 ms
+
+L    [l]and       103 ms
+K    tri[ck]      80 ms
+J    [j]u[dg]e    47 ms
+H    [h]ello      71 ms
+G    [g]et        71 ms
+F    [f]ast       103 ms
+D    pai[d]       55 ms
+S    pa[ss]       90 ms
+
+A    d[ay]        185 ms
+AY   d[ay]        65 ms
+Y1   [y]ard       80 ms
+UH3  miss[io]n    47 ms
+AH   m[o]p        250 ms
+P    [p]ast       103 ms
+O    c[o]ld       185 ms
+I    p[i]n        185 ms
+
+U    m[o]ve       185 ms
+Y    an[y]        103 ms
+T    [t]ap        71 ms
+R    [r]ed        90 ms
+E    m[ee]t       185 ms
+W    [w]in        80 ms
+AE   d[a]d        185 ms
+AE1  [a]fter      103 ms
+
+AW2  s[a]lty      90 ms
+UH2  [a]bout      71 ms
+UH1  [u]ncle      103 ms
+UH   c[u]p        185 ms
+O2   f[o]r        80 ms
+O1   ab[oa]rd     121 ms
+IU   y[ou]        59 ms
+U1   y[ou]        90 ms
+
+THV  [th]e        80 ms
+TH   [th]in       71 ms
+ER   b[ir]d       146 ms
+EH   g[e]t        185 ms
+E1   b[e]         121 ms
+AW   c[a]ll       250 ms
+PA1  no sound     185 ms
+STOP no sound     47 ms
+
+Before answering, silently verify:
+
+- Every phoneme is in the SC-01 table.
+- Every marker uses valid syntax.
+- Duration is between 10 and 5000 ms.
+- Velocity is between 1 and 127.
+- Inflection is between 0 and 3.
+- No pitch marker is present.
+- STOP is not present.
+- The response contains only the final score.
+
+INPUT SENTENCE:
+
+{{PASTE SENTENCE HERE}}`;
+
         // Votrax SC-01 phoneme to MIDI note mapping
         const MIDI_NOTE_OFFSET = 36; // Base MIDI note for EH3
         const DEFAULT_MIDI_VELOCITY = 100; // Familiar Ableton/DAW note default
@@ -1079,6 +1752,9 @@
             'PA1': 62,
             'STOP': 63
         };
+        const midiNoteToPhoneme = Object.freeze(Object.fromEntries(
+            Object.entries(phonemeToMIDI).map(([phoneme, value]) => [value + MIDI_NOTE_OFFSET, phoneme])
+        ));
 
         // Typical phoneme durations at the datasheet's standard 720 kHz master clock.
         const SC01_PHONEME_DURATIONS_MS = Object.freeze({
@@ -1230,6 +1906,7 @@
         let phonemeVelocities = []; // Array by position instead of object by phoneme
         let phonemeInflections = []; // Array by position instead of object by phoneme
         let phonemePitches = []; // Array by position instead of object by phoneme
+        let activeEditorMode = 'text';
         const DURATION_MODE_STORAGE_KEY = 'robotraxDurationMode';
         const EMULATOR_MIN_DURATION_MS = 10;
         let emulatorDurationMode = loadDurationMode();
@@ -1762,6 +2439,22 @@
 
             showStatus('Generating MIDI file...', 'success');
 
+            const midiArray = createMIDIFileBytes();
+            const blob = new Blob([midiArray], { type: 'audio/midi' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Robotrax.mid';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showStatus('MIDI file downloaded successfully!', 'success');
+        }
+
+        function createMIDIFileBytes() {
+
             const ticksPerQuarterNote = 480;
             const bpm = 120;
             const microsecondsPerQuarterNote = Math.round(60000000 / bpm);
@@ -1838,18 +2531,7 @@
 
             midiData.push(...trackEvents);
 
-            const midiArray = new Uint8Array(midiData);
-            const blob = new Blob([midiArray], { type: 'audio/midi' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'Robotrax.mid';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-
-            showStatus('MIDI file downloaded successfully!', 'success');
+            return new Uint8Array(midiData);
         }
 
         function encodeVariableLength(value) {
@@ -1866,6 +2548,251 @@
                 }
             }
             return result;
+        }
+
+        function parseMIDIFile(arrayBuffer) {
+            const data = new Uint8Array(arrayBuffer);
+            let position = 0;
+
+            function ensureAvailable(length, limit = data.length) {
+                if (position + length > limit) {
+                    throw new Error('The MIDI file ends unexpectedly.');
+                }
+            }
+
+            function readText(length, limit = data.length) {
+                ensureAvailable(length, limit);
+                let text = '';
+                for (let index = 0; index < length; index++) {
+                    text += String.fromCharCode(data[position++]);
+                }
+                return text;
+            }
+
+            function readUint16(limit = data.length) {
+                ensureAvailable(2, limit);
+                const value = (data[position] << 8) | data[position + 1];
+                position += 2;
+                return value;
+            }
+
+            function readUint32(limit = data.length) {
+                ensureAvailable(4, limit);
+                const value = (
+                    data[position] * 0x1000000 +
+                    (data[position + 1] << 16) +
+                    (data[position + 2] << 8) +
+                    data[position + 3]
+                );
+                position += 4;
+                return value;
+            }
+
+            function readVariableLength(limit) {
+                let value = 0;
+                for (let index = 0; index < 4; index++) {
+                    ensureAvailable(1, limit);
+                    const byte = data[position++];
+                    value = (value << 7) | (byte & 0x7F);
+                    if ((byte & 0x80) === 0) return value;
+                }
+                throw new Error('Invalid MIDI variable-length value.');
+            }
+
+            if (readText(4) !== 'MThd') {
+                throw new Error('This is not a Standard MIDI file.');
+            }
+            const headerLength = readUint32();
+            if (headerLength < 6) {
+                throw new Error('The MIDI header is incomplete.');
+            }
+            const headerEnd = position + headerLength;
+            ensureAvailable(headerLength);
+            const format = readUint16(headerEnd);
+            const trackCount = readUint16(headerEnd);
+            const ticksPerQuarterNote = readUint16(headerEnd);
+            position = headerEnd;
+
+            if (format > 1) {
+                throw new Error('MIDI format 2 is not supported.');
+            }
+            if ((ticksPerQuarterNote & 0x8000) !== 0) {
+                throw new Error('SMPTE-timed MIDI files are not supported.');
+            }
+
+            const channelEvents = [];
+            const tempoEvents = [];
+            let parsedTracks = 0;
+            let eventOrder = 0;
+
+            while (parsedTracks < trackCount && position < data.length) {
+                ensureAvailable(8);
+                const chunkType = readText(4);
+                const chunkLength = readUint32();
+                const trackEnd = position + chunkLength;
+                ensureAvailable(chunkLength);
+
+                if (chunkType !== 'MTrk') {
+                    position = trackEnd;
+                    continue;
+                }
+
+                const trackIndex = parsedTracks++;
+                let absoluteTick = 0;
+                let runningStatus = null;
+
+                while (position < trackEnd) {
+                    absoluteTick += readVariableLength(trackEnd);
+                    ensureAvailable(1, trackEnd);
+                    let status = data[position];
+                    if (status < 0x80) {
+                        if (runningStatus === null) {
+                            throw new Error('Invalid MIDI running status.');
+                        }
+                        status = runningStatus;
+                    } else {
+                        position++;
+                        runningStatus = status < 0xF0 ? status : null;
+                    }
+
+                    if (status === 0xFF) {
+                        ensureAvailable(1, trackEnd);
+                        const metaType = data[position++];
+                        const metaLength = readVariableLength(trackEnd);
+                        ensureAvailable(metaLength, trackEnd);
+                        if (metaType === 0x51 && metaLength === 3) {
+                            tempoEvents.push({
+                                tick: absoluteTick,
+                                microseconds: (data[position] << 16) | (data[position + 1] << 8) | data[position + 2],
+                                trackIndex,
+                                order: eventOrder++
+                            });
+                        }
+                        position += metaLength;
+                        if (metaType === 0x2F) {
+                            position = trackEnd;
+                        }
+                        continue;
+                    }
+
+                    if (status === 0xF0 || status === 0xF7) {
+                        const sysexLength = readVariableLength(trackEnd);
+                        ensureAvailable(sysexLength, trackEnd);
+                        position += sysexLength;
+                        continue;
+                    }
+
+                    const messageType = status & 0xF0;
+                    const dataLength = messageType === 0xC0 || messageType === 0xD0 ? 1 : 2;
+                    ensureAvailable(dataLength, trackEnd);
+                    const data1 = data[position++];
+                    const data2 = dataLength === 2 ? data[position++] : 0;
+                    channelEvents.push({
+                        tick: absoluteTick,
+                        trackIndex,
+                        order: eventOrder++,
+                        messageType,
+                        channel: status & 0x0F,
+                        data1,
+                        data2
+                    });
+                }
+            }
+
+            if (parsedTracks !== trackCount) {
+                throw new Error('One or more MIDI tracks are missing.');
+            }
+
+            tempoEvents.sort((left, right) => left.tick - right.tick || left.trackIndex - right.trackIndex || left.order - right.order);
+            channelEvents.sort((left, right) => left.tick - right.tick || left.trackIndex - right.trackIndex || left.order - right.order);
+
+            function tickToMilliseconds(tick) {
+                let elapsedMilliseconds = 0;
+                let previousTick = 0;
+                let microsecondsPerQuarterNote = 500000;
+                for (const tempoEvent of tempoEvents) {
+                    if (tempoEvent.tick > tick) break;
+                    elapsedMilliseconds += ((tempoEvent.tick - previousTick) * microsecondsPerQuarterNote) / (ticksPerQuarterNote * 1000);
+                    previousTick = tempoEvent.tick;
+                    microsecondsPerQuarterNote = tempoEvent.microseconds;
+                }
+                return elapsedMilliseconds + ((tick - previousTick) * microsecondsPerQuarterNote) / (ticksPerQuarterNote * 1000);
+            }
+
+            const channelState = Array.from({ length: 16 }, () => ({ inflection: 0, pitch: 64 }));
+            const activeNotes = new Map();
+            const completedNotes = [];
+
+            channelEvents.forEach((midiEvent) => {
+                const state = channelState[midiEvent.channel];
+                if (midiEvent.messageType === 0xB0) {
+                    if (midiEvent.data1 === 1) state.inflection = midiEvent.data2;
+                    if (midiEvent.data1 === 2) state.pitch = midiEvent.data2;
+                    return;
+                }
+
+                const isNoteOn = midiEvent.messageType === 0x90 && midiEvent.data2 > 0;
+                const isNoteOff = midiEvent.messageType === 0x80 || (midiEvent.messageType === 0x90 && midiEvent.data2 === 0);
+                if (!isNoteOn && !isNoteOff) return;
+
+                const phoneme = midiNoteToPhoneme[midiEvent.data1];
+                if (!phoneme || phoneme === 'STOP') return;
+                const noteKey = `${midiEvent.channel}:${midiEvent.data1}`;
+
+                if (isNoteOn) {
+                    if (!activeNotes.has(noteKey)) activeNotes.set(noteKey, []);
+                    activeNotes.get(noteKey).push({
+                        phoneme,
+                        startTick: midiEvent.tick,
+                        order: midiEvent.order,
+                        velocity: midiEvent.data2,
+                        inflection: normalizeInflectionLevel(state.inflection),
+                        pitch: state.pitch
+                    });
+                    return;
+                }
+
+                const pendingNotes = activeNotes.get(noteKey);
+                if (!pendingNotes || pendingNotes.length === 0) return;
+                const note = pendingNotes.shift();
+                const duration = Math.round(tickToMilliseconds(midiEvent.tick) - tickToMilliseconds(note.startTick));
+                completedNotes.push({
+                    ...note,
+                    duration: Math.min(5000, Math.max(10, duration))
+                });
+            });
+
+            completedNotes.sort((left, right) => left.startTick - right.startTick || left.order - right.order);
+            if (completedNotes.length === 0) {
+                throw new Error('No Robotrax phoneme notes were found.');
+            }
+            return completedNotes;
+        }
+
+        async function loadMIDIFile(event) {
+            const fileInput = event.target;
+            const file = fileInput.files && fileInput.files[0];
+            if (!file) return;
+
+            const loadButton = document.getElementById('loadMidiBtn');
+            loadButton.disabled = true;
+            try {
+                const importedEvents = parseMIDIFile(await file.arrayBuffer());
+                const hasPendingPitch = importedEvents.some(importedEvent => importedEvent.pitch !== 64);
+                const scoreInput = document.getElementById('scoreInput');
+                scoreInput.value = buildDirectScoreFromEvents(importedEvents);
+                setEditorMode('score');
+                scoreInput.focus();
+                scoreInput.setSelectionRange(scoreInput.value.length, scoreInput.value.length);
+                const pitchNotice = hasPendingPitch ? ' Pitch CC2 was not imported yet.' : '';
+                showStatus(`Loaded ${importedEvents.length} phonemes from ${file.name}.${pitchNotice}`, 'success');
+            } catch (error) {
+                console.error('MIDI import failed:', error);
+                showStatus(`Could not load MIDI: ${error.message}`, 'error');
+            } finally {
+                loadButton.disabled = false;
+                fileInput.value = '';
+            }
         }
 
         function showMIDIDialog() {
@@ -1977,6 +2904,52 @@
             document.getElementById('midiDialog').style.display = 'none';
         }
 
+        let aiPromptPreviousFocus = null;
+
+        function openAIPromptDialog() {
+            const dialog = document.getElementById('aiPromptDialog');
+            aiPromptPreviousFocus = document.activeElement;
+            document.getElementById('aiPromptText').value = AI_SCORE_PROMPT;
+            document.getElementById('aiPromptCopyStatus').textContent = '';
+            dialog.style.display = 'flex';
+            dialog.setAttribute('aria-hidden', 'false');
+            document.body.classList.add('modal-open');
+            requestAnimationFrame(() => document.getElementById('copyAIPromptBtn').focus());
+        }
+
+        function closeAIPromptDialog() {
+            const dialog = document.getElementById('aiPromptDialog');
+            dialog.style.display = 'none';
+            dialog.setAttribute('aria-hidden', 'true');
+            document.body.classList.remove('modal-open');
+            if (aiPromptPreviousFocus && typeof aiPromptPreviousFocus.focus === 'function') {
+                aiPromptPreviousFocus.focus();
+            }
+        }
+
+        function handleAIPromptBackdrop(event) {
+            if (event.target === event.currentTarget) closeAIPromptDialog();
+        }
+
+        async function copyAIPrompt() {
+            const promptText = document.getElementById('aiPromptText');
+            const status = document.getElementById('aiPromptCopyStatus');
+            try {
+                if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                    await navigator.clipboard.writeText(promptText.value);
+                } else {
+                    promptText.focus();
+                    promptText.select();
+                    if (!document.execCommand('copy')) throw new Error('Copy command was rejected');
+                }
+                status.textContent = 'Full prompt copied to clipboard.';
+            } catch (error) {
+                promptText.focus();
+                promptText.select();
+                status.textContent = 'Automatic copy was blocked. The full prompt is selected—press Ctrl/Cmd+C.';
+            }
+        }
+
 
         function showStatus(message, type) {
             const statusDiv = document.getElementById('midiStatus');
@@ -1994,12 +2967,14 @@
             const textInput = document.getElementById('textInput');
             const ipaOutput = document.getElementById('ipaOutput');
             const robotraxOutput = document.getElementById('robotraxOutput');
+            const openDirectScoreBtn = document.getElementById('openDirectScoreBtn');
 
             const text = textInput.value.trim();
             if (!text) {
                 ipaOutput.textContent = '';
                 robotraxOutput.innerHTML = '';
                 currentPhonemes = [];
+                openDirectScoreBtn.disabled = true;
                 return;
             }
 
@@ -2055,18 +3030,279 @@
             });
 
             robotraxOutput.innerHTML = robotraxPhonemes.join(' ');
+            openDirectScoreBtn.disabled = currentPhonemes.length === 0;
 
             // Create phoneme controls
             createPhonemeControls(currentPhonemes);
         }
 
+        const DIRECT_DEFAULT_VELOCITY = DEFAULT_MIDI_VELOCITY;
+        const DIRECT_DEFAULT_INFLECTION = 0;
+        const DIRECT_INFLECTION_LEVELS = [0, 42, 85, 127];
+        // Table 1 of the SC-01 datasheet: token, example word, and the exact
+        // character range(s) underlined by the manufacturer (end-exclusive).
+        const SC01_PHONEME_CHART = [
+            ['EH3','jacket',[[4,5]]],['EH2','enlist',[[0,1]]],['EH1','heavy',[[1,3]]],['PA0','no sound',[]],['DT','butter',[[2,4]]],['A2','made',[[1,2]]],['A1','made',[[1,2]]],['ZH','azure',[[1,2]]],
+            ['AH2','honest',[[0,1]]],['I3','inhibit',[[5,6]]],['I2','inhibit',[[0,1]]],['I1','inhibit',[[3,4]]],['M','mat',[[0,1]]],['N','sun',[[2,3]]],['B','bag',[[0,1]]],['V','van',[[0,1]]],
+            ['CH','chip',[[0,2]]],['SH','shop',[[0,2]]],['Z','zoo',[[0,1]]],['AW1','lawful',[[1,3]]],['NG','thing',[[3,5]]],['AH1','father',[[1,2]]],['OO1','looking',[[1,3]]],['OO','book',[[1,3]]],
+            ['L','land',[[0,1]]],['K','trick',[[3,5]]],['J','judge',[[0,1],[2,4]]],['H','hello',[[0,1]]],['G','get',[[0,1]]],['F','fast',[[0,1]]],['D','paid',[[3,4]]],['S','pass',[[2,4]]],
+            ['A','day',[[1,3]]],['AY','day',[[1,3]]],['Y1','yard',[[0,1]]],['UH3','mission',[[4,6]]],['AH','mop',[[1,2]]],['P','past',[[0,1]]],['O','cold',[[1,2]]],['I','pin',[[1,2]]],
+            ['U','move',[[1,2]]],['Y','any',[[2,3]]],['T','tap',[[0,1]]],['R','red',[[0,1]]],['E','meet',[[1,3]]],['W','win',[[0,1]]],['AE','dad',[[1,2]]],['AE1','after',[[0,1]]],
+            ['AW2','salty',[[1,2]]],['UH2','about',[[0,1]]],['UH1','uncle',[[0,1]]],['UH','cup',[[1,2]]],['O2','for',[[1,2]]],['O1','aboard',[[2,4]]],['IU','you',[[1,3]]],['U1','you',[[1,3]]],
+            ['THV','the',[[0,2]]],['TH','thin',[[0,2]]],['ER','bird',[[1,3]]],['EH','get',[[1,2]]],['E1','be',[[1,2]]],['AW','call',[[1,2]]],['PA1','no sound',[]],['STOP','no sound',[]]
+        ];
+        let auditioningNote = null;
+
+        function renderAuditionChart() {
+            const grid = document.getElementById('auditionPhonemeGrid');
+            grid.innerHTML = '';
+            SC01_PHONEME_CHART.forEach(([phoneme, example, soundRanges]) => {
+                const tile = document.createElement('button');
+                const noSound = example === 'no sound';
+                const isStop = phoneme === 'STOP';
+                tile.type = 'button';
+                tile.className = `audition-tile${vowelPhonemes.includes(phoneme) ? ' vowel' : ''}${noSound ? ' no-sound' : ''}`;
+                tile.dataset.phoneme = phoneme;
+                tile.disabled = isStop;
+                tile.title = isStop ? 'STOP: sent automatically after the score' : noSound ? `${phoneme}: no sound; Ctrl/Cmd-click to insert` : `${phoneme}: ${example}; hold to audition, Ctrl/Cmd-click to insert`;
+                tile.setAttribute('aria-label', isStop ? 'STOP: sent automatically after the score.' : noSound ? `${phoneme}, no sound. Ctrl or Command click inserts it.` : `${phoneme}, example ${example}. Hold to audition; Ctrl or Command click inserts it.`);
+                const tokenLabel = document.createElement('span');
+                tokenLabel.className = 'audition-token';
+                tokenLabel.textContent = phoneme;
+                const exampleLabel = document.createElement('span');
+                exampleLabel.className = 'audition-example';
+                let exampleCursor = 0;
+                soundRanges.forEach(([start, end]) => {
+                    exampleLabel.append(document.createTextNode(example.slice(exampleCursor, start)));
+                    const sound = document.createElement('span');
+                    sound.className = 'audition-sound';
+                    sound.textContent = example.slice(start, end);
+                    exampleLabel.append(sound);
+                    exampleCursor = end;
+                });
+                exampleLabel.append(document.createTextNode(example.slice(exampleCursor)));
+                tile.append(tokenLabel, exampleLabel);
+                tile.addEventListener('pointerdown', event => {
+                    if (event.ctrlKey || event.metaKey || noSound) return;
+                    event.preventDefault();
+                    tile.setPointerCapture?.(event.pointerId);
+                    auditionPhoneme(phoneme, tile);
+                });
+                ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(eventName => tile.addEventListener(eventName, () => stopAudition(tile)));
+                tile.addEventListener('click', event => {
+                    if (event.ctrlKey || event.metaKey) {
+                        event.preventDefault();
+                        insertScoreToken(phoneme);
+                    }
+                });
+                grid.appendChild(tile);
+            });
+        }
+
+        function auditionPhoneme(phoneme, tile) {
+            if (!selectedOutput) {
+                showStatus('Connect a MIDI output to audition phonemes.', 'error');
+                return;
+            }
+            stopAudition();
+            auditioningNote = phonemeToMIDI[phoneme] + MIDI_NOTE_OFFSET;
+            selectedOutput.send([0xB0, 1, 0]);
+            selectedOutput.send([0xB0, 2, 64]);
+            selectedOutput.send([0x90, auditioningNote, DEFAULT_MIDI_VELOCITY]);
+            tile.classList.add('is-auditioning');
+        }
+
+        function stopAudition(tile) {
+            if (auditioningNote !== null && selectedOutput) {
+                // Robotrax is a phoneme device, not a sustained-note synth:
+                // Note On 99 is its existing STOP command.
+                const stopMidiNote = phonemeToMIDI['STOP'] + MIDI_NOTE_OFFSET;
+                selectedOutput.send([0x90, stopMidiNote, DEFAULT_MIDI_VELOCITY]);
+            }
+            auditioningNote = null;
+            document.querySelectorAll('.audition-tile.is-auditioning').forEach(item => item.classList.remove('is-auditioning'));
+        }
+
+        function insertScoreToken(phoneme) {
+            const input = document.getElementById('scoreInput');
+            const start = input.selectionStart;
+            const end = input.selectionEnd;
+            const before = input.value.slice(0, start);
+            const after = input.value.slice(end);
+            const prefix = before && !/\s$/.test(before) ? ' ' : '';
+            const suffix = after && !/^\s/.test(after) ? ' ' : '';
+            input.value = `${before}${prefix}${phoneme}${suffix}${after}`;
+            const caret = before.length + prefix.length + phoneme.length;
+            input.focus();
+            input.setSelectionRange(caret, caret);
+            parseDirectScore();
+        }
+
+        function normalizeInflectionLevel(value) {
+            const numericValue = Number.isFinite(value) ? value : DIRECT_DEFAULT_INFLECTION;
+            return DIRECT_INFLECTION_LEVELS.reduce((closest, level) =>
+                Math.abs(level - numericValue) < Math.abs(closest - numericValue) ? level : closest
+            );
+        }
+
+        function buildDirectScoreFromEvents(events) {
+            const scoreTokens = [];
+            let durationOverride = null;
+            let velocity = DIRECT_DEFAULT_VELOCITY;
+            let inflection = DIRECT_DEFAULT_INFLECTION;
+
+            events.forEach((event) => {
+                const phoneme = event.phoneme;
+                const defaultDuration = getDefaultDuration(phoneme);
+                const nextDuration = Number.isFinite(event.duration)
+                    ? Math.round(event.duration)
+                    : defaultDuration;
+                const nextVelocity = Number.isFinite(event.velocity)
+                    ? Math.round(event.velocity)
+                    : DIRECT_DEFAULT_VELOCITY;
+                const nextInflection = normalizeInflectionLevel(event.inflection);
+
+                if (nextDuration === defaultDuration) {
+                    if (durationOverride !== null) {
+                        scoreTokens.push('d');
+                        durationOverride = null;
+                    }
+                } else if (nextDuration !== durationOverride) {
+                    scoreTokens.push(`d${nextDuration}`);
+                    durationOverride = nextDuration;
+                }
+
+                if (nextVelocity !== velocity) {
+                    scoreTokens.push(nextVelocity === DIRECT_DEFAULT_VELOCITY ? 'v' : `v${nextVelocity}`);
+                    velocity = nextVelocity;
+                }
+
+                if (nextInflection !== inflection) {
+                    const inflectionIndex = DIRECT_INFLECTION_LEVELS.indexOf(nextInflection);
+                    scoreTokens.push(inflectionIndex <= 0 ? 'i' : `i${inflectionIndex}`);
+                    inflection = nextInflection;
+                }
+
+                scoreTokens.push(phoneme);
+            });
+
+            return scoreTokens.join(' ');
+        }
+
+        function buildDirectScoreFromTextPhonemes() {
+            return buildDirectScoreFromEvents(currentPhonemes.map((phoneme, index) => ({
+                phoneme,
+                duration: phonemeDurations[index],
+                velocity: phonemeVelocities[index],
+                inflection: phonemeInflections[index]
+            })));
+        }
+
+        function openTextPhonemesInDirectScore() {
+            if (currentPhonemes.length === 0) return;
+            const input = document.getElementById('scoreInput');
+            input.value = buildDirectScoreFromTextPhonemes();
+            setEditorMode('score');
+            input.focus();
+            input.setSelectionRange(input.value.length, input.value.length);
+        }
+
+        function setEditorMode(mode) {
+            const scoreMode = mode === 'score';
+            activeEditorMode = scoreMode ? 'score' : 'text';
+            document.getElementById('textMode').hidden = scoreMode;
+            document.getElementById('scoreMode').hidden = !scoreMode;
+            document.getElementById('phonemeControls').hidden = scoreMode;
+            document.getElementById('textModeTab').classList.toggle('active', !scoreMode);
+            document.getElementById('scoreModeTab').classList.toggle('active', scoreMode);
+            if (scoreMode) {
+                parseDirectScore();
+            } else {
+                // Direct Score owns the shared MIDI arrays while it is active.
+                // Rebuild them from the visible text editor when returning here.
+                convertToPhonemes();
+            }
+        }
+
+        function parseDirectScore() {
+            const raw = document.getElementById('scoreInput').value.trim();
+            const status = document.getElementById('scoreStatus');
+            const preview = document.getElementById('scorePreview');
+            const known = new Set(Object.keys(phonemeToMIDI));
+            const tokens = raw ? raw.split(/\s+/) : [];
+            const issues = [];
+            const events = [];
+            let durationOverride = null;
+            let velocity = DIRECT_DEFAULT_VELOCITY;
+            let inflection = DIRECT_DEFAULT_INFLECTION;
+
+            tokens.forEach((token, tokenIndex) => {
+                const normalized = token.toUpperCase();
+                if (/^d\d+$/i.test(token)) {
+                    const value = Number(token.slice(1));
+                    if (value < 10 || value > 5000) issues.push(`d${value}: duration must be 10–5000 ms`);
+                    else durationOverride = value;
+                    return;
+                }
+                if (token === 'd') { durationOverride = null; return; }
+                if (/^v\d+$/i.test(token)) {
+                    const value = Number(token.slice(1));
+                    if (value < 1 || value > 127) issues.push(`v${value}: velocity must be 1–127`);
+                    else velocity = value;
+                    return;
+                }
+                if (token === 'v') { velocity = DIRECT_DEFAULT_VELOCITY; return; }
+                if (/^i\d+$/i.test(token)) {
+                    const value = Number(token.slice(1));
+                    if (value < 0 || value > 3) issues.push(`i${value}: inflection must be 0–3`);
+                    else inflection = DIRECT_INFLECTION_LEVELS[value];
+                    return;
+                }
+                if (token === 'i') { inflection = DIRECT_DEFAULT_INFLECTION; return; }
+                const phoneme = token === ',' ? 'PA0' : token === '.' ? 'PA1' : normalized;
+                if (!known.has(phoneme) || phoneme === 'STOP') {
+                    issues.push(`${token}: unknown token at ${tokenIndex + 1}`);
+                    return;
+                }
+                events.push({ phoneme, source: token, duration: durationOverride ?? getDefaultDuration(phoneme), velocity, inflection });
+            });
+
+            // The hidden Direct Score is also parsed on startup so its preview is ready.
+            // It must not replace the MIDI sequence owned by the visible Text editor.
+            if (activeEditorMode === 'score') {
+                currentPhonemes = events.map(event => event.phoneme);
+                phonemeDurations = events.map(event => event.duration);
+                phonemeVelocities = events.map(event => event.velocity);
+                phonemeInflections = events.map(event => event.inflection);
+                phonemePitches = events.map(() => 64);
+            }
+            const total = events.reduce((sum, event) => sum + event.duration, 0);
+            document.getElementById('scoreTokenCount').textContent = `${events.length} ${events.length === 1 ? 'event' : 'events'}`;
+            document.getElementById('scoreDuration').textContent = `${total} ms`;
+            preview.innerHTML = events.length ? events.map(event => `<div class="score-event${vowelPhonemes.includes(event.phoneme) ? ' vowel' : ''}${event.source === ',' || event.source === '.' ? ' pause' : ''}"><strong>${event.source}</strong><small>${event.duration} ms · v${event.velocity} · i${DIRECT_INFLECTION_LEVELS.indexOf(event.inflection)}</small></div>`).join('') : '<span class="score-empty">Type phonemes to build a sequence.</span>';
+            if (issues.length) {
+                status.className = 'score-status error';
+                status.textContent = issues.join(' · ');
+            } else {
+                status.className = 'score-status';
+                status.textContent = events.length ? `Parsed successfully — ${events.length} sounding events.` : 'Ready.';
+            }
+        }
+
         // Convert on input
         document.getElementById('textInput').addEventListener('input', convertToPhonemes);
+        document.getElementById('scoreInput').addEventListener('input', parseDirectScore);
 
         // Add keyboard support for spacebar to send MIDI
         document.addEventListener('keydown', function (event) {
+            const aiPromptDialog = document.getElementById('aiPromptDialog');
+            if (event.key === 'Escape' && aiPromptDialog.style.display === 'flex') {
+                event.preventDefault();
+                closeAIPromptDialog();
+                return;
+            }
             // Check if spacebar is pressed and no input field is focused
-            if (event.code === 'Space' && document.activeElement !== document.getElementById('textInput')) {
+            if (event.code === 'Space' && aiPromptDialog.style.display !== 'flex' && document.activeElement !== document.getElementById('textInput') && document.activeElement !== document.getElementById('scoreInput')) {
                 event.preventDefault(); // Prevent page scroll
                 sendMIDINotes();
             }
@@ -2084,6 +3320,8 @@
             durationModeToggle.addEventListener('change', handleDurationModeChange);
             updateDurationModeUI();
             convertToPhonemes();
+            parseDirectScore();
+            renderAuditionChart();
         };
     </script>
 </body>
