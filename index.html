@@ -1241,6 +1241,34 @@
         .audition-example { display: block; margin-top: 6px; color: #c2b9a4; font-size: 13px; line-height: 1.1; }
         .audition-sound { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
         .audition-tile.no-sound .audition-example { color: #827b6d; }
+        /* Piano roll */
+        .piano-roll-mode { padding-top: 12px; }
+        .piano-roll-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 12px; padding: 12px 14px; border: 1px solid var(--line); background: var(--panel-raised); }
+        .piano-roll-toolbar p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+        .piano-roll-actions { display: flex; gap: 8px; flex: 0 0 auto; }
+        .piano-roll-btn { min-height: 34px; padding: 7px 10px; border: 1px solid #667447; border-radius: 2px; background: #27301f; color: var(--legend); font: 700 11px ui-monospace, monospace; letter-spacing: .04em; text-transform: uppercase; }
+        .piano-roll-btn:hover { border-color: var(--amber-soft); color: var(--amber); }
+        .piano-roll-palette { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; padding: 12px; border: 1px solid var(--line); background: var(--panel-raised); }
+        .piano-roll-token { min-width: 48px; min-height: 34px; padding: 6px 8px; border: 1px solid #52606a; border-radius: 2px; background: var(--steel); color: var(--legend); cursor: grab; font: 700 12px ui-monospace, monospace; }
+        .piano-roll-token.vowel { border-color: #a64e3d; background: var(--rust); color: #f0d6ad; }
+        .piano-roll-token.pause { border-color: #6a654f; background: #26291f; color: var(--amber); }
+        .piano-roll-token:active { cursor: grabbing; }
+        .piano-roll-token.is-auditioning { border-color: var(--amber); background: #3e2c12; color: var(--amber); }
+        .piano-roll-scroll { overflow: auto; border: 1px solid var(--line); background: #0b0d0b; }
+        .piano-roll { --row-height: 30px; --ms-px: .34px; position: relative; min-width: 940px; height: 514px; padding-left: 60px; background-color: #0d0f0d; background-image: linear-gradient(to right, rgba(188,172,123,.18) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,.055) 1px, transparent 1px); background-size: calc(var(--ms-px) * 100) var(--row-height); user-select: none; touch-action: none; }
+        .piano-roll-ruler { position: absolute; top: 0; left: 60px; right: 0; height: 28px; border-bottom: 1px solid var(--line); background: rgba(18,20,17,.96); pointer-events: none; }
+        .piano-roll-ruler span { position: absolute; top: 7px; color: var(--muted); font-size: 10px; transform: translateX(5px); }
+        .piano-roll-labels { position: absolute; inset: 28px auto 0 0; width: 60px; border-right: 1px solid var(--line); background: #141613; pointer-events: none; }
+        .piano-roll-label { height: var(--row-height); padding: 8px 7px 0 0; border-bottom: 1px solid rgba(255,255,255,.055); color: var(--muted); font-size: 10px; text-align: right; }
+        .piano-roll-label.root { color: var(--amber); }
+        .piano-roll-lanes { position: absolute; inset: 28px 0 0 60px; }
+        .piano-roll-empty { position: absolute; top: 50%; left: 50%; color: var(--muted); font-size: 13px; transform: translate(-50%, -50%); pointer-events: none; }
+        .piano-event { position: absolute; height: 24px; min-width: 20px; padding: 5px 12px 3px 8px; overflow: hidden; border: 1px solid #638d78; border-radius: 3px; background: #4d9e78; color: #f6fff1; box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 2px 5px rgba(0,0,0,.45); cursor: grab; font: 700 12px ui-monospace, monospace; line-height: 13px; white-space: nowrap; }
+        .piano-event.vowel { border-color: #bd705c; background: #8f4437; }
+        .piano-event.pause { border-color: #8a875d; background: #55583c; color: #f2dc8f; }
+        .piano-event.is-dragging { opacity: .76; cursor: grabbing; z-index: 3; }
+        .piano-event.is-selected { outline: 2px solid var(--amber); outline-offset: 2px; z-index: 2; }
+        .piano-event-resize { position: absolute; top: 0; right: 0; width: 10px; height: 100%; border-left: 1px solid rgba(255,255,255,.45); cursor: ew-resize; }
         @media (max-width: 760px) {
             .studio-shell {
                 grid-template-columns: 1fr;
@@ -1343,6 +1371,8 @@
             .audition-grid {
                 grid-template-columns: repeat(3, minmax(0, 1fr));
             }
+
+            .piano-roll-toolbar { align-items: start; flex-direction: column; }
         }
     </style>
 </head>
@@ -1378,6 +1408,7 @@
             <nav class="mode-tabs" aria-label="Editor mode">
                 <button id="textModeTab" class="mode-tab active" type="button" onclick="setEditorMode('text')">Text → Phonemes</button>
                 <button id="scoreModeTab" class="mode-tab" type="button" onclick="setEditorMode('score')">Direct Score</button>
+                <button id="pianoModeTab" class="mode-tab" type="button" onclick="setEditorMode('piano')">Piano Roll</button>
             </nav>
 
             <section id="textMode" class="mode-panel" aria-label="Text to phonemes">
@@ -1440,7 +1471,7 @@
             </section>
 
             <section id="scoreMode" class="mode-panel score-mode" aria-label="Direct phoneme score" hidden>
-                <div class="editor-heading"><div><h2>Direct score</h2><p>Write SC-01 phonemes and performance markers directly.</p></div><span id="scoreTokenCount">0 events</span></div>
+                <div class="editor-heading"><div><h2>Direct score</h2><p>Write SC-01 phonemes and performance markers directly.</p></div><div class="piano-roll-actions"><span id="scoreTokenCount">0 events</span><button class="piano-roll-btn" type="button" onclick="openPianoRollFromCurrentSequence(true)">Edit in Piano Roll →</button></div></div>
                 <div class="score-input-block">
                     <label class="score-label" for="scoreInput">Phoneme score:</label>
                     <textarea id="scoreInput" spellcheck="false" rows="6" aria-describedby="scoreStatus" placeholder="H UH2 L O , d100 v127 i2 R .">H UH2 L O , d100 v127 i2 R .</textarea>
@@ -1448,7 +1479,7 @@
                 </div>
                 <details class="syntax-help" open>
                     <summary>Score syntax</summary>
-                    <div class="syntax-grid"><code>H UH2 L O</code><span>SC-01 phonemes</span><code>d100 / d</code><span>set / reset following duration (ms)</span><code>v127 / v</code><span>set / reset following velocity</span><code>i2 / i</code><span>set / reset following inflection (0 to 3)</span><code>p64 / p</code><span>set / reset following pitch (to be implemented)</span><code>, &nbsp; .</code><span>short PA0 / long PA1 pause</span></div>
+                    <div class="syntax-grid"><code>H UH2 L O</code><span>SC-01 phonemes</span><code>d100 / d</code><span>set / reset following duration (ms)</span><code>v127 / v</code><span>set / reset following velocity</span><code>i2 / i</code><span>set / reset following inflection (0 to 3)</span><code>p64 / p</code><span>set / reset following CC2 pitch</span><code>, &nbsp; .</code><span>short PA0 / long PA1 pause</span></div>
                 </details>
                 <div class="score-output-block">
                     <div class="sequence-heading"><span>Parsed sequence</span><span id="scoreDuration">0 ms</span></div>
@@ -1458,6 +1489,13 @@
                     <div class="audition-heading"><div><h3 id="auditionChartTitle">Audition phonemes</h3><p>Hold to audition. Ctrl/Cmd-click inserts into the score.</p></div><span>SC-01 datasheet chart</span></div>
                     <div id="auditionPhonemeGrid" class="audition-grid"></div>
                 </section>
+            </section>
+
+            <section id="pianoMode" class="mode-panel piano-roll-mode" aria-label="Piano roll phoneme editor" hidden>
+                <div class="editor-heading"><div><h2>Piano roll</h2><p>Drag a phoneme into the grid. Move it left/right for timing, up/down for chromatic pitch, and drag its right edge for duration.</p></div><span id="pianoRollDuration">0 ms</span></div>
+                <div class="piano-roll-toolbar"><p>Each row is one chromatic CC2 pitch step. Moving a block into a new row auditions that phoneme at its new pitch when a MIDI output is connected.</p><div class="piano-roll-actions"><button class="piano-roll-btn" type="button" onclick="clearPianoRoll()">Clear roll</button><button class="piano-roll-btn" type="button" onclick="openPianoRollFromCurrentSequence()">Reload sequence</button></div></div>
+                <div id="pianoRollPalette" class="piano-roll-palette" aria-label="Draggable phoneme palette"></div>
+                <div class="piano-roll-scroll"><div id="pianoRoll" class="piano-roll" role="application" aria-label="Piano roll. Drop phonemes here."><div id="pianoRollRuler" class="piano-roll-ruler"></div><div id="pianoRollLabels" class="piano-roll-labels"></div><div id="pianoRollLanes" class="piano-roll-lanes"><span class="piano-roll-empty">Drag phonemes here to build your sentence.</span></div></div></div>
             </section>
 
             <section id="phonemeControls" class="phoneme-controls" aria-label="Phoneme controls">
@@ -1554,8 +1592,9 @@ i2 = clear expression or emphasis
 i3 = strongest expression
 
 PITCH
-p64 / p = reserved for pitch, but not implemented yet.
-Never output p or p-number markers.
+p64 = set the following pitch (MIDI CC2, 0 to 127).
+p = restore the neutral pitch (64).
+Use pitch changes sparingly for musical or expressive speech.
 
 PAUSES
 , = short PA0 pause
@@ -1907,6 +1946,13 @@ INPUT SENTENCE:
         let phonemeInflections = []; // Array by position instead of object by phoneme
         let phonemePitches = []; // Array by position instead of object by phoneme
         let activeEditorMode = 'text';
+        let pianoRollEvents = [];
+        let selectedPianoEventId = null;
+        let pianoRollPointerState = null;
+        let pianoRollEventSerial = 0;
+        const PIANO_ROLL_PITCHES = Array.from({ length: 16 }, (_, index) => 72 - index);
+        const PIANO_ROLL_MS_PER_PIXEL = 1 / 0.34;
+        const PIANO_ROLL_ROW_HEIGHT = 30;
         const DURATION_MODE_STORAGE_KEY = 'robotraxDurationMode';
         const EMULATOR_MIN_DURATION_MS = 10;
         let emulatorDurationMode = loadDurationMode();
@@ -2347,88 +2393,40 @@ INPUT SENTENCE:
             console.log('All sliders reset to default values');
         }
 
+        function getPlaybackEvents() {
+            if (activeEditorMode === 'piano') return [...pianoRollEvents].sort((a, b) => a.start - b.start || a.id - b.id);
+            let start = 0;
+            return currentPhonemes.map((phoneme, index) => {
+                const duration = phonemeDurations[index] || getDefaultDuration(phoneme) || 100;
+                const event = { phoneme, start, duration, velocity: phonemeVelocities[index] || DEFAULT_MIDI_VELOCITY, inflection: phonemeInflections[index] ?? 0, pitch: phonemePitches[index] || 64 };
+                start += duration;
+                return event;
+            });
+        }
+
         function sendMIDINotes() {
-            const statusDiv = document.getElementById('midiStatus');
             const sendBtn = document.getElementById('sendMidiBtn');
-
-            if (!selectedOutput) {
-                showStatus('Please connect to a MIDI device first.', 'error');
-                return;
-            }
-
-            if (currentPhonemes.length === 0) {
-                showStatus('No phonemes to send. Please enter some text first.', 'error');
-                return;
-            }
-
+            if (!selectedOutput) return showStatus('Please connect to a MIDI device first.', 'error');
+            const playbackEvents = getPlaybackEvents();
+            if (!playbackEvents.length) return showStatus('No phonemes to send. Enter some text first.', 'error');
             sendBtn.disabled = true;
             showStatus('Sending MIDI notes...', 'success');
-
             const output = selectedOutput;
             const sendSession = ++midiSendSession;
-            let noteIndex = 0;
-
-            function canContinueSending() {
-                return selectedOutput === output && midiSendSession === sendSession;
-            }
-
-            function sendNextNote() {
-                if (!canContinueSending()) {
-                    return;
-                }
-
-                if (noteIndex >= currentPhonemes.length) {
-                    // Send STOP phoneme after last note
-                    const stopMidiNote = phonemeToMIDI['STOP'] + MIDI_NOTE_OFFSET;
-                    output.send([0xB0, 2, 64]); // Default pitch
-                    setTimeout(() => {
-                        if (!canContinueSending()) return;
-                        output.send([0x90, stopMidiNote, DEFAULT_MIDI_VELOCITY]); // Send STOP note
-                    }, 10);
-                    setTimeout(() => {
-                        if (!canContinueSending()) return;
-                        output.send([0x80, stopMidiNote, 0]); // Note off
-                        showStatus(`Sent ${currentPhonemes.length} MIDI notes successfully!`, 'success');
-                        sendBtn.disabled = false;
-                    }, 110);
-                    return;
-                }
-
-                const phoneme = currentPhonemes[noteIndex];
-                const midiNote = phonemeToMIDI[phoneme] + MIDI_NOTE_OFFSET;
-
-                if (phonemeToMIDI[phoneme] !== undefined) {
-                    // Get custom duration, velocity, inflection, and pitch for this phoneme position
-                    const duration = phonemeDurations[noteIndex] || 100;
-                    const velocity = phonemeVelocities[noteIndex] || DEFAULT_MIDI_VELOCITY;
-                    const inflection = phonemeInflections[noteIndex] !== undefined ? phonemeInflections[noteIndex] : 0;
-                    const pitch = phonemePitches[noteIndex] || 64;
-
-                    // Send CC1 (Inflection) and CC2 (Pitch) before the note
-                    output.send([0xB0, 1, inflection]); // Channel 1, CC1, inflection value
-                    output.send([0xB0, 2, pitch]); // Channel 1, CC2, pitch value
-
-                    // Small delay to ensure CC2 is processed before the note
-                    setTimeout(() => {
-                        if (!canContinueSending()) return;
-                        // Send Note On
-                        output.send([0x90, midiNote, velocity]); // Channel 1, note, custom velocity
-                    }, 10); // 10ms delay
-
-                    // Send Note Off after custom duration (accounting for the 10ms delay)
-                    setTimeout(() => {
-                        if (!canContinueSending()) return;
-                        output.send([0x80, midiNote, 0]); // Channel 1, note, velocity 0
-                        noteIndex++;
-                        setTimeout(sendNextNote, 0); // No gap - immediate next note
-                    }, duration + 10); // Add 10ms to account for the CC2 delay
-                } else {
-                    noteIndex++;
-                    setTimeout(sendNextNote, 50);
-                }
-            }
-
-            sendNextNote();
+            const canContinueSending = () => selectedOutput === output && midiSendSession === sendSession;
+            playbackEvents.forEach((event) => {
+                const midiNote = phonemeToMIDI[event.phoneme] + MIDI_NOTE_OFFSET;
+                if (phonemeToMIDI[event.phoneme] === undefined) return;
+                setTimeout(() => { if (canContinueSending()) { output.send([0xB0, 1, event.inflection]); output.send([0xB0, 2, event.pitch]); output.send([0x90, midiNote, event.velocity]); } }, event.start);
+                setTimeout(() => { if (canContinueSending()) output.send([0x80, midiNote, 0]); }, event.start + event.duration);
+            });
+            const finishAt = Math.max(...playbackEvents.map(event => event.start + event.duration));
+            setTimeout(() => {
+                if (!canContinueSending()) return;
+                const stopMidiNote = phonemeToMIDI.STOP + MIDI_NOTE_OFFSET;
+                output.send([0xB0, 2, 64]); output.send([0x90, stopMidiNote, DEFAULT_MIDI_VELOCITY]);
+                setTimeout(() => { if (canContinueSending()) { output.send([0x80, stopMidiNote, 0]); showStatus(`Sent ${playbackEvents.length} MIDI notes successfully!`, 'success'); sendBtn.disabled = false; } }, 100);
+            }, finishAt + 10);
         }
 
         function downloadMIDI() {
@@ -2483,30 +2481,22 @@ INPUT SENTENCE:
             trackEvents.push((microsecondsPerQuarterNote >> 8) & 0xFF);
             trackEvents.push(microsecondsPerQuarterNote & 0xFF);
 
+            const midiTimeline = [];
+            getPlaybackEvents().forEach((event) => {
+                const midiNote = phonemeToMIDI[event.phoneme] + MIDI_NOTE_OFFSET;
+                if (phonemeToMIDI[event.phoneme] === undefined) return;
+                const startTick = millisecondsToTicks(event.start);
+                const endTick = startTick + millisecondsToTicks(event.duration);
+                midiTimeline.push({ tick: startTick, priority: 0, bytes: [0xB0, 0x01, event.inflection] });
+                midiTimeline.push({ tick: startTick, priority: 1, bytes: [0xB0, 0x02, event.pitch] });
+                midiTimeline.push({ tick: startTick, priority: 2, bytes: [0x90, midiNote, event.velocity] });
+                midiTimeline.push({ tick: endTick, priority: 3, bytes: [0x80, midiNote, 0x00] });
+            });
+            midiTimeline.sort((left, right) => left.tick - right.tick || left.priority - right.priority);
             let lastTick = 0;
-
-            currentPhonemes.forEach((phoneme, index) => {
-                const midiNote = phonemeToMIDI[phoneme] + MIDI_NOTE_OFFSET;
-                if (phonemeToMIDI[phoneme] === undefined) {
-                    return;
-                }
-
-                const duration = phonemeDurations[index] || 100;
-                const velocity = phonemeVelocities[index] || DEFAULT_MIDI_VELOCITY;
-                const inflection = phonemeInflections[index] !== undefined ? phonemeInflections[index] : 0;
-                const pitch = phonemePitches[index] || 64;
-
-                const durationTicks = millisecondsToTicks(duration);
-
-                trackEvents.push(...encodeVariableLength(lastTick));
-                trackEvents.push(0xB0, 0x01, inflection); // CC1 (Inflection)
-                trackEvents.push(0x00);
-                trackEvents.push(0xB0, 0x02, pitch);      // CC2 (Pitch)
-                trackEvents.push(0x00);
-                trackEvents.push(0x90, midiNote, velocity);
-                trackEvents.push(...encodeVariableLength(durationTicks));
-                trackEvents.push(0x80, midiNote, 0x00);
-                lastTick = 0;
+            midiTimeline.forEach((event) => {
+                trackEvents.push(...encodeVariableLength(event.tick - lastTick), ...event.bytes);
+                lastTick = event.tick;
             });
 
             // Add STOP phoneme at the end
@@ -2758,6 +2748,7 @@ INPUT SENTENCE:
                 const duration = Math.round(tickToMilliseconds(midiEvent.tick) - tickToMilliseconds(note.startTick));
                 completedNotes.push({
                     ...note,
+                    start: Math.max(0, Math.round(tickToMilliseconds(note.startTick))),
                     duration: Math.min(5000, Math.max(10, duration))
                 });
             });
@@ -2778,14 +2769,24 @@ INPUT SENTENCE:
             loadButton.disabled = true;
             try {
                 const importedEvents = parseMIDIFile(await file.arrayBuffer());
-                const hasPendingPitch = importedEvents.some(importedEvent => importedEvent.pitch !== 64);
                 const scoreInput = document.getElementById('scoreInput');
                 scoreInput.value = buildDirectScoreFromEvents(importedEvents);
+                // Keep the source MIDI timeline intact for Piano Roll. Direct Score deliberately
+                // shows the same events as a simple, sequential text representation.
+                pianoRollEvents = importedEvents.map(event => ({
+                    id: ++pianoRollEventSerial,
+                    phoneme: event.phoneme,
+                    start: event.start,
+                    duration: event.duration,
+                    velocity: event.velocity,
+                    inflection: event.inflection,
+                    pitch: event.pitch
+                }));
+                selectedPianoEventId = null;
                 setEditorMode('score');
                 scoreInput.focus();
                 scoreInput.setSelectionRange(scoreInput.value.length, scoreInput.value.length);
-                const pitchNotice = hasPendingPitch ? ' Pitch CC2 was not imported yet.' : '';
-                showStatus(`Loaded ${importedEvents.length} phonemes from ${file.name}.${pitchNotice}`, 'success');
+                showStatus(`Loaded ${importedEvents.length} phonemes from ${file.name}. Open Piano Roll to keep its original timing.`, 'success');
             } catch (error) {
                 console.error('MIDI import failed:', error);
                 showStatus(`Could not load MIDI: ${error.message}`, 'error');
@@ -3123,6 +3124,140 @@ INPUT SENTENCE:
             document.querySelectorAll('.audition-tile.is-auditioning').forEach(item => item.classList.remove('is-auditioning'));
         }
 
+        function pitchName(pitch) {
+            const names = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+            return `${names[pitch % 12]}${Math.floor(pitch / 12) - 1}`;
+        }
+
+        function pianoRollEventClass(event) {
+            return `${vowelPhonemes.includes(event.phoneme) ? ' vowel' : ''}${event.phoneme === 'PA0' || event.phoneme === 'PA1' ? ' pause' : ''}`;
+        }
+
+        function renderPianoRoll() {
+            const palette = document.getElementById('pianoRollPalette');
+            const labels = document.getElementById('pianoRollLabels');
+            const ruler = document.getElementById('pianoRollRuler');
+            const lanes = document.getElementById('pianoRollLanes');
+            if (!palette || !labels || !ruler || !lanes) return;
+            if (!palette.childElementCount) {
+                Object.keys(phonemeToMIDI).filter(phoneme => phoneme !== 'STOP').forEach((phoneme) => {
+                    const token = document.createElement('button');
+                    token.type = 'button'; token.draggable = true; token.className = `piano-roll-token${pianoRollEventClass({ phoneme })}`; token.textContent = phoneme;
+                    token.addEventListener('dragstart', event => event.dataTransfer.setData('text/plain', phoneme));
+                    token.addEventListener('click', () => auditionPianoPalettePhoneme(phoneme, token));
+                    palette.appendChild(token);
+                });
+            }
+            labels.innerHTML = PIANO_ROLL_PITCHES.map(pitch => `<div class="piano-roll-label${pitch % 12 === 0 ? ' root' : ''}">${pitchName(pitch)}</div>`).join('');
+            ruler.innerHTML = Array.from({ length: 10 }, (_, index) => `<span style="left:${index * 100 * .34}px">${index * 100} ms</span>`).join('');
+            lanes.innerHTML = pianoRollEvents.length ? '' : '<span class="piano-roll-empty">Drag phonemes here to build your sentence.</span>';
+            pianoRollEvents.forEach((event) => {
+                const row = Math.max(0, PIANO_ROLL_PITCHES.indexOf(event.pitch));
+                const block = document.createElement('div');
+                block.className = `piano-event${pianoRollEventClass(event)}${selectedPianoEventId === event.id ? ' is-selected' : ''}`;
+                block.dataset.id = event.id;
+                block.style.left = `${event.start * .34}px`; block.style.top = `${row * PIANO_ROLL_ROW_HEIGHT + 3}px`; block.style.width = `${Math.max(20, event.duration * .34)}px`;
+                block.innerHTML = `${event.phoneme}<span class="piano-event-resize" aria-hidden="true"></span>`;
+                block.addEventListener('pointerdown', startPianoRollPointer);
+                lanes.appendChild(block);
+            });
+            const total = pianoRollEvents.reduce((max, event) => Math.max(max, event.start + event.duration), 0);
+            document.getElementById('pianoRollDuration').textContent = `${Math.round(total)} ms`;
+        }
+
+        function auditionPianoPitch(event) {
+            if (!selectedOutput || phonemeToMIDI[event.phoneme] === undefined) return;
+            const midiNote = phonemeToMIDI[event.phoneme] + MIDI_NOTE_OFFSET;
+            selectedOutput.send([0xB0, 2, event.pitch]); selectedOutput.send([0x90, midiNote, event.velocity]);
+            setTimeout(() => { if (selectedOutput) selectedOutput.send([0x80, midiNote, 0]); }, Math.min(event.duration, 120));
+        }
+
+        function auditionPianoPalettePhoneme(phoneme, token) {
+            if (!selectedOutput) {
+                showStatus('Connect a MIDI output to audition phonemes.', 'error');
+                return;
+            }
+            const event = { phoneme, pitch: 64, velocity: DEFAULT_MIDI_VELOCITY, duration: getDefaultDuration(phoneme) || 100 };
+            token.classList.add('is-auditioning');
+            auditionPianoPitch(event);
+            setTimeout(() => token.classList.remove('is-auditioning'), Math.min(event.duration, 120));
+        }
+
+        function startPianoRollPointer(pointerEvent) {
+            const block = pointerEvent.currentTarget;
+            const event = pianoRollEvents.find(item => item.id === Number(block.dataset.id));
+            if (!event) return;
+            pointerEvent.preventDefault(); block.setPointerCapture?.(pointerEvent.pointerId);
+            selectedPianoEventId = event.id;
+            pianoRollPointerState = { event, resizing: pointerEvent.target.classList.contains('piano-event-resize'), x: pointerEvent.clientX, y: pointerEvent.clientY, start: event.start, duration: event.duration, pitch: event.pitch, lastAuditionedPitch: event.pitch };
+            block.classList.add('is-dragging');
+            window.addEventListener('pointermove', movePianoRollPointer);
+            window.addEventListener('pointerup', endPianoRollPointer, { once: true });
+        }
+
+        function movePianoRollPointer(pointerEvent) {
+            const state = pianoRollPointerState;
+            if (!state) return;
+            const dx = (pointerEvent.clientX - state.x) * PIANO_ROLL_MS_PER_PIXEL;
+            if (state.resizing) state.event.duration = Math.max(getMinimumDuration(state.event.phoneme), Math.round(state.duration + dx));
+            else {
+                state.event.start = Math.max(0, Math.round(state.start + dx));
+                const lanes = document.getElementById('pianoRollLanes').getBoundingClientRect();
+                const row = Math.max(0, Math.min(PIANO_ROLL_PITCHES.length - 1, Math.floor((pointerEvent.clientY - lanes.top) / PIANO_ROLL_ROW_HEIGHT)));
+                state.event.pitch = PIANO_ROLL_PITCHES[row];
+                if (state.event.pitch !== state.lastAuditionedPitch) { auditionPianoPitch(state.event); state.lastAuditionedPitch = state.event.pitch; }
+            }
+            renderPianoRoll();
+        }
+
+        function endPianoRollPointer() {
+            window.removeEventListener('pointermove', movePianoRollPointer);
+            pianoRollPointerState = null;
+            syncPianoRollToMidiState(); renderPianoRoll();
+        }
+
+        function syncPianoRollToMidiState() {
+            const events = [...pianoRollEvents].sort((a, b) => a.start - b.start || a.id - b.id);
+            currentPhonemes = events.map(event => event.phoneme); phonemeDurations = events.map(event => event.duration); phonemeVelocities = events.map(event => event.velocity); phonemeInflections = events.map(event => event.inflection); phonemePitches = events.map(event => event.pitch);
+        }
+
+        function openPianoRollFromCurrentSequence(replacePianoRoll = false) {
+            let start = 0;
+            const events = !replacePianoRoll && pianoRollEvents.length
+                ? getPlaybackEvents()
+                : currentPhonemes.map((phoneme, index) => {
+                    const duration = phonemeDurations[index] || getDefaultDuration(phoneme) || 100;
+                    const event = { phoneme, start, duration, velocity: phonemeVelocities[index] || DEFAULT_MIDI_VELOCITY, inflection: phonemeInflections[index] ?? 0, pitch: phonemePitches[index] || 64 };
+                    start += duration;
+                    return event;
+                });
+            pianoRollEvents = events.map(event => ({ ...event, id: ++pianoRollEventSerial })); selectedPianoEventId = null;
+            setEditorMode('piano');
+        }
+
+        function clearPianoRoll() {
+            pianoRollEvents = []; selectedPianoEventId = null; syncPianoRollToMidiState(); renderPianoRoll();
+        }
+
+        function setupPianoRoll() {
+            const roll = document.getElementById('pianoRoll');
+            roll.addEventListener('dragover', event => event.preventDefault());
+            roll.addEventListener('drop', event => {
+                event.preventDefault(); const phoneme = event.dataTransfer.getData('text/plain');
+                if (!phonemeToMIDI[phoneme] && phoneme !== 'PA0') return;
+                const lanes = document.getElementById('pianoRollLanes').getBoundingClientRect();
+                const row = Math.max(0, Math.min(PIANO_ROLL_PITCHES.length - 1, Math.floor((event.clientY - lanes.top) / PIANO_ROLL_ROW_HEIGHT)));
+                const newEvent = { id: ++pianoRollEventSerial, phoneme, start: Math.max(0, Math.round((event.clientX - lanes.left) * PIANO_ROLL_MS_PER_PIXEL)), duration: getDefaultDuration(phoneme) || 100, velocity: DEFAULT_MIDI_VELOCITY, inflection: 0, pitch: PIANO_ROLL_PITCHES[row] };
+                pianoRollEvents.push(newEvent); selectedPianoEventId = newEvent.id; auditionPianoPitch(newEvent); syncPianoRollToMidiState(); renderPianoRoll();
+            });
+            document.addEventListener('keydown', event => {
+                if ((event.key === 'Backspace' || event.key === 'Delete') && activeEditorMode === 'piano' && selectedPianoEventId !== null && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+                    pianoRollEvents = pianoRollEvents.filter(item => item.id !== selectedPianoEventId); selectedPianoEventId = null; syncPianoRollToMidiState(); renderPianoRoll(); event.preventDefault();
+                }
+            });
+            renderPianoRoll();
+        }
+
         function insertScoreToken(phoneme) {
             const input = document.getElementById('scoreInput');
             const start = input.selectionStart;
@@ -3150,6 +3285,7 @@ INPUT SENTENCE:
             let durationOverride = null;
             let velocity = DIRECT_DEFAULT_VELOCITY;
             let inflection = DIRECT_DEFAULT_INFLECTION;
+            let pitch = 64;
 
             events.forEach((event) => {
                 const phoneme = event.phoneme;
@@ -3161,6 +3297,7 @@ INPUT SENTENCE:
                     ? Math.round(event.velocity)
                     : DIRECT_DEFAULT_VELOCITY;
                 const nextInflection = normalizeInflectionLevel(event.inflection);
+                const nextPitch = Number.isFinite(event.pitch) ? Math.max(0, Math.min(127, Math.round(event.pitch))) : 64;
 
                 if (nextDuration === defaultDuration) {
                     if (durationOverride !== null) {
@@ -3183,6 +3320,11 @@ INPUT SENTENCE:
                     inflection = nextInflection;
                 }
 
+                if (nextPitch !== pitch) {
+                    scoreTokens.push(nextPitch === 64 ? 'p' : `p${nextPitch}`);
+                    pitch = nextPitch;
+                }
+
                 scoreTokens.push(phoneme);
             });
 
@@ -3194,7 +3336,8 @@ INPUT SENTENCE:
                 phoneme,
                 duration: phonemeDurations[index],
                 velocity: phonemeVelocities[index],
-                inflection: phonemeInflections[index]
+                inflection: phonemeInflections[index],
+                pitch: phonemePitches[index]
             })));
         }
 
@@ -3209,14 +3352,20 @@ INPUT SENTENCE:
 
         function setEditorMode(mode) {
             const scoreMode = mode === 'score';
-            activeEditorMode = scoreMode ? 'score' : 'text';
-            document.getElementById('textMode').hidden = scoreMode;
+            const pianoMode = mode === 'piano';
+            activeEditorMode = pianoMode ? 'piano' : scoreMode ? 'score' : 'text';
+            document.getElementById('textMode').hidden = activeEditorMode !== 'text';
             document.getElementById('scoreMode').hidden = !scoreMode;
-            document.getElementById('phonemeControls').hidden = scoreMode;
-            document.getElementById('textModeTab').classList.toggle('active', !scoreMode);
+            document.getElementById('pianoMode').hidden = !pianoMode;
+            document.getElementById('phonemeControls').hidden = activeEditorMode !== 'text';
+            document.getElementById('textModeTab').classList.toggle('active', activeEditorMode === 'text');
             document.getElementById('scoreModeTab').classList.toggle('active', scoreMode);
+            document.getElementById('pianoModeTab').classList.toggle('active', pianoMode);
             if (scoreMode) {
                 parseDirectScore();
+            } else if (pianoMode) {
+                if (!pianoRollEvents.length && currentPhonemes.length) openPianoRollFromCurrentSequence();
+                else { syncPianoRollToMidiState(); renderPianoRoll(); }
             } else {
                 // Direct Score owns the shared MIDI arrays while it is active.
                 // Rebuild them from the visible text editor when returning here.
@@ -3235,6 +3384,7 @@ INPUT SENTENCE:
             let durationOverride = null;
             let velocity = DIRECT_DEFAULT_VELOCITY;
             let inflection = DIRECT_DEFAULT_INFLECTION;
+            let pitch = 64;
 
             tokens.forEach((token, tokenIndex) => {
                 const normalized = token.toUpperCase();
@@ -3259,12 +3409,19 @@ INPUT SENTENCE:
                     return;
                 }
                 if (token === 'i') { inflection = DIRECT_DEFAULT_INFLECTION; return; }
+                if (/^p\d+$/i.test(token)) {
+                    const value = Number(token.slice(1));
+                    if (value < 0 || value > 127) issues.push(`p${value}: pitch must be 0–127`);
+                    else pitch = value;
+                    return;
+                }
+                if (token === 'p') { pitch = 64; return; }
                 const phoneme = token === ',' ? 'PA0' : token === '.' ? 'PA1' : normalized;
                 if (!known.has(phoneme) || phoneme === 'STOP') {
                     issues.push(`${token}: unknown token at ${tokenIndex + 1}`);
                     return;
                 }
-                events.push({ phoneme, source: token, duration: durationOverride ?? getDefaultDuration(phoneme), velocity, inflection });
+                events.push({ phoneme, source: token, duration: durationOverride ?? getDefaultDuration(phoneme), velocity, inflection, pitch });
             });
 
             // The hidden Direct Score is also parsed on startup so its preview is ready.
@@ -3274,12 +3431,12 @@ INPUT SENTENCE:
                 phonemeDurations = events.map(event => event.duration);
                 phonemeVelocities = events.map(event => event.velocity);
                 phonemeInflections = events.map(event => event.inflection);
-                phonemePitches = events.map(() => 64);
+                phonemePitches = events.map(event => event.pitch);
             }
             const total = events.reduce((sum, event) => sum + event.duration, 0);
             document.getElementById('scoreTokenCount').textContent = `${events.length} ${events.length === 1 ? 'event' : 'events'}`;
             document.getElementById('scoreDuration').textContent = `${total} ms`;
-            preview.innerHTML = events.length ? events.map(event => `<div class="score-event${vowelPhonemes.includes(event.phoneme) ? ' vowel' : ''}${event.source === ',' || event.source === '.' ? ' pause' : ''}"><strong>${event.source}</strong><small>${event.duration} ms · v${event.velocity} · i${DIRECT_INFLECTION_LEVELS.indexOf(event.inflection)}</small></div>`).join('') : '<span class="score-empty">Type phonemes to build a sequence.</span>';
+            preview.innerHTML = events.length ? events.map(event => `<div class="score-event${vowelPhonemes.includes(event.phoneme) ? ' vowel' : ''}${event.source === ',' || event.source === '.' ? ' pause' : ''}"><strong>${event.source}</strong><small>${event.duration} ms · v${event.velocity} · i${DIRECT_INFLECTION_LEVELS.indexOf(event.inflection)} · p${event.pitch}</small></div>`).join('') : '<span class="score-empty">Type phonemes to build a sequence.</span>';
             if (issues.length) {
                 status.className = 'score-status error';
                 status.textContent = issues.join(' · ');
@@ -3322,6 +3479,7 @@ INPUT SENTENCE:
             convertToPhonemes();
             parseDirectScore();
             renderAuditionChart();
+            setupPianoRoll();
         };
     </script>
 </body>

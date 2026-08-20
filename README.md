@@ -15,6 +15,7 @@
   - duration (ms)
   - velocity
   - pitch (MIDI CC2)
+- Includes a **Piano Roll** editor: drag SC-01 phonemes from the palette into a timed grid, move blocks left/right for timing, up/down for chromatic CC2 pitch, and drag their right edge to set duration. Moving a block to a new pitch row auditions it when a MIDI device is connected.
 - Sends the phoneme sequence over Web MIDI, one note per phoneme.
 - **Download MIDI** saves a Standard MIDI File (`Robotrax.mid`) for use in a DAW; no MIDI device is required. Export uses the same per-phoneme duration, velocity, and CC2 pitch as the on-screen controls (timing is based on 120 BPM in the file).
 
